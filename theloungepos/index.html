@@ -202,14 +202,20 @@ body.customer-display .shell,body.customer-display dialog,body.customer-display 
   <div class="box" style="margin-top:14px"><h2>Hardware Connections</h2>
     <div class="device"><div><b>Built-in Serial Thermal Printer + Cash Drawer</b><p class="muted">Prints 57mm receipts directly (no print dialog, exactly one copy) and opens the cash drawer automatically when a payment is completed. Use Chrome or Edge. Click Connect once and pick the printer's COM / USB-serial port; it reconnects automatically after that.</p>
       <div class="form-grid">
-        <label class="field">Baud rate<select id="printerBaud"><option value="9600">9600</option><option value="19200">19200</option><option value="38400">38400</option><option value="57600">57600</option><option value="115200">115200</option></select></label>
+        <label class="field">Baud rate<select id="printerBaud"><option value="4800">4800</option><option value="9600">9600</option><option value="19200">19200</option><option value="38400">38400</option><option value="57600">57600</option><option value="115200">115200</option></select></label>
         <label class="field">Flow control<select id="flowControl"><option value="none">None</option><option value="hardware">Hardware (RTS/CTS)</option></select></label>
         <label class="field">Paper width<select id="printerCols"><option value="32">57/58mm (32 chars)</option><option value="42">57/58mm small font (42 chars)</option><option value="48">80mm (48 chars)</option></select></label>
         <label class="field">Drawer connector<select id="drawerPin"><option value="0">Pin 2 (most drawers)</option><option value="1">Pin 5</option></select></label>
         <label class="field">Open drawer on<select id="drawerOn"><option value="all">Every completed payment</option><option value="cash">Cash payments only</option></select></label>
       </div>
+      <label class="field">Print method<select id="printMode"><option value="serial">Direct serial / COM port (opens drawer, no dialog)</option><option value="driver">Windows printer driver (use if COM ports don't work)</option></select></label>
       <label class="check"><input type="checkbox" id="autoPrint"> Print receipt automatically when a sale is completed</label>
       <label class="check"><input type="checkbox" id="autoCut"> Cut paper after receipt (if printer has a cutter)</label>
+      <div id="driverHelp" class="muted" hidden style="background:#f8f4ec;border-radius:8px;padding:10px;margin-top:6px"><b>Windows driver mode:</b> receipts go to the Windows default printer through Chrome. For silent, single-copy printing, start Chrome/Edge with <code>--kiosk-printing</code> (add it to the shortcut's Target) and set the thermal printer as the Windows default. To open the drawer automatically, open Windows <i>Printers &amp; scanners → (your receipt printer) → Printing preferences / Device settings</i> and turn on <i>Cash drawer: open before printing</i>.</div>
+      <div style="margin-top:12px"><b>Printer finder</b><p class="muted" style="margin:4px 0">1) Click <i>Allow a port</i> and pick COM1. Click it again and pick COM2 (and any others). 2) Click <i>Find printer automatically</i>: it asks every allowed port, at every speed, whether a printer is there.</p>
+      <div class="actions"><button class="ghost" id="allowPort" type="button">Allow a port</button><button class="primary" id="findPrinter" type="button">Find printer automatically</button><button class="ghost" id="speedSheet" type="button">Print speed test on every port</button></div>
+      <label class="field">Printer port<select id="portPick"></select></label>
+      <pre id="printerLog" style="background:#1d1a16;color:#e8e2d6;border-radius:8px;padding:10px;max-height:220px;overflow:auto;white-space:pre-wrap;font-size:12px;margin:0" hidden></pre></div>
       </div>
       <div class="btns"><button class="primary" data-device="printer" type="button">Connect serial printer</button><button class="ghost" id="testPrint" type="button">Test print</button><button class="ghost" id="testDrawer" type="button">Test drawer</button></div>
     </div>
@@ -238,7 +244,7 @@ let toastT;function toast(msg,kind=''){const t=$('#toast');t.textContent=msg;t.c
 let audioCtx;function beep(ok=true){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=ok?1650:320;g.gain.value=.07;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+(ok?.07:.25))}catch(e){}}
 
 /* ---------------- state ---------------- */
-const DEFAULT_SETTINGS={cashierPin:'1234',adminPin:'9999',printerBaud:9600,flowControl:'none',printerCols:32,drawerPin:0,drawerOn:'all',autoPrint:true,autoCut:true,taxPct:8.5,serialPrinterInfo:null};
+const DEFAULT_SETTINGS={cashierPin:'1234',adminPin:'9999',printerBaud:9600,flowControl:'none',printerCols:32,drawerPin:0,drawerOn:'all',autoPrint:true,autoCut:true,taxPct:8.5,serialPrinterInfo:null,portIndex:null,printMode:'serial'};
 const SEED=[['c1','Espresso','COF-1001','9201001000017','Coffee',350,80],['c2','Cappuccino','COF-1002','9201001000024','Coffee',520,70],['c3','Cafe Latte','COF-1003','9201001000031','Coffee',540,65],['c4','Iced Americano','CLD-2101','9201001000048','Cold Drinks',480,55],['c5','Caramel Frappe','CLD-2201','9201001000055','Cold Drinks',750,35],['c6','Club Sandwich','FOD-3001','9201001000062','Food',950,30],['c7','Chicken Panini','FOD-3002','9201001000079','Food',875,26],['c8','Chocolate Brownie','DES-4101','9201001000086','Desserts',425,22],['c9','Cheesecake Slice','DES-4201','9201001000093','Desserts',695,18],['c10','Mineral Water','CLD-2001','9201001000109','Cold Drinks',150,90]].map(p=>({id:p[0],name:p[1],sku:p[2],barcode:p[3],cat:p[4],price:p[5],stock:p[6],expiry:''}));
 function loadState(){let s=null;try{s=JSON.parse(localStorage.theloungepos||'null')}catch(e){}s=s||{};
   s.settings={...DEFAULT_SETTINGS,...(s.settings||{})};s.hardware={terminal:false,...(s.hardware||{})};
@@ -288,7 +294,9 @@ let serialPort=null,printerStatus='Not connected',serialQueue=Promise.resolve(),
 const hasSerial=()=>'serial'in navigator;
 async function ensureOpen(){const p=serialPort;if(!p)throw new Error('Printer not connected');if(p.writable)return p;
   const opts={baudRate:Number(state.settings.printerBaud)||9600,dataBits:8,stopBits:1,parity:'none',bufferSize:4096,flowControl:state.settings.flowControl==='hardware'?'hardware':'none'};
-  try{await p.open(opts)}catch(e){if(e.name==='InvalidStateError'){try{await p.close()}catch(_){}await p.open(opts)}else throw e}return p}
+  try{await p.open(opts)}catch(e){if(e.name==='InvalidStateError'){try{await p.close()}catch(_){}await p.open(opts)}else throw new Error(portErrText(e))}
+  try{await p.setSignals({dataTerminalReady:true,requestToSend:true})}catch(_){}return p}
+function portErrText(e){const m=String(e&&e.message||e);if(/Failed to open|NetworkError|in use|Access/i.test(m))return 'Port is busy or blocked ('+m+'). Close any other POS/printer program, or the Windows printer driver may own this COM port – use "Windows printer driver" mode.';return m}
 async function closePort(){try{if(serialPort&&serialPort.writable)await serialPort.close()}catch(e){}}
 function serialWrite(bytes){const job=serialQueue.then(async()=>{const p=await ensureOpen();const w=p.writable.getWriter();try{for(let i=0;i<bytes.length;i+=512){await w.ready;await w.write(bytes.slice(i,i+512))}await w.ready}finally{w.releaseLock()}});serialQueue=job.catch(()=>{});return job}
 function setPrinterStatus(s){printerStatus=s;if(!customerMode)renderPrinterBits()}
@@ -329,6 +337,7 @@ function drawerWanted(sale){return state.settings.drawerOn==='cash'?sale.pay==='
 /* Completes the payment hardware step: opens drawer + prints ONE receipt in a single serial job. */
 async function finishSaleHardware(sale){
   const openDrawer=drawerWanted(sale);const doPrint=state.settings.autoPrint;
+  if(state.settings.printMode==='driver'){if(!doPrint)return;printBusy=true;updateReprintBtn();try{await browserPrintReceipt(sale,false);sale.printed=(sale.printed||0)+1;save();$('#printStatus').textContent='Sent to Windows printer'+(openDrawer?' (drawer opens if enabled in the printer driver)':'')}finally{printBusy=false;updateReprintBtn()}return}
   if(!serialPort){$('#printStatus').textContent=doPrint?'Printer not connected – showing receipt on screen. Connect the printer in Admin.':'';
     if(openDrawer)toast('Cash drawer not opened: printer/drawer not connected (Admin > Hardware).','err');return}
   if(!doPrint&&!openDrawer)return;
@@ -344,7 +353,7 @@ async function finishSaleHardware(sale){
 async function reprintSale(sale){
   if(printBusy)return;if(!confirm('Print another copy of receipt '+sale.id+'?'))return;
   printBusy=true;updateReprintBtn();
-  try{if(serialPort){await serialWrite(buildReceiptBytes(sale,{reprint:true}));toast('Reprinted '+sale.id,'ok')}else{await browserPrintReceipt(sale,true)}sale.printed=(sale.printed||0)+1;save()}
+  try{if(serialPort&&state.settings.printMode!=='driver'){await serialWrite(buildReceiptBytes(sale,{reprint:true}));toast('Reprinted '+sale.id,'ok')}else{await browserPrintReceipt(sale,true)}sale.printed=(sale.printed||0)+1;save()}
   catch(e){toast('Printer error: '+e.message,'err')}finally{printBusy=false;updateReprintBtn()}}
 function updateReprintBtn(){const b=$('#reprint');if(b)b.disabled=printBusy}
 
@@ -367,13 +376,46 @@ function receiptHTML(sale,reprint=false){const d=new Date(sale.date),t=sale.tota
 async function connectSerialPrinter(){
   if(serialPort){await closePort();serialPort=null;state.settings.serialPrinterInfo=null;save();setPrinterStatus('Not connected');return}
   if(!hasSerial())return alert('Serial printing needs Google Chrome or Microsoft Edge, opened over https (e.g. GitHub Pages).');
-  try{const port=await navigator.serial.requestPort();await closePort();serialPort=port;state.settings.serialPrinterInfo=port.getInfo();save();await ensureOpen();setPrinterStatus('Ready');toast('Printer connected','ok')}
+  try{const port=await navigator.serial.requestPort();await closePort();serialPort=port;state.settings.serialPrinterInfo=port.getInfo();state.settings.portIndex=(await navigator.serial.getPorts()).indexOf(port);save();await ensureOpen();setPrinterStatus('Ready');toast('Printer connected','ok')}
   catch(e){if(e.name==='NotFoundError')return;serialPort=null;setPrinterStatus('Not connected');alert('Could not open the serial printer: '+e.message+'\nClose any other program using this COM port and check the baud rate.')}}
 async function autoReconnectPrinter(){if(!hasSerial())return;try{const ports=await navigator.serial.getPorts();if(!ports.length)return;const want=state.settings.serialPrinterInfo||{};
   serialPort=ports.find(p=>{const i=p.getInfo();return want.usbVendorId?(i.usbVendorId===want.usbVendorId&&(!want.usbProductId||i.usbProductId===want.usbProductId)):true})||ports[0];
-  try{await ensureOpen();setPrinterStatus('Ready')}catch(e){setPrinterStatus('Found – click Connect')}}catch(e){}}
+  const idx=state.settings.portIndex;if(!want.usbVendorId&&idx!=null&&ports[idx])serialPort=ports[idx];
+  try{await ensureOpen();setPrinterStatus('Ready')}catch(e){setPrinterStatus('Port busy – see Admin')}}catch(e){}refreshPortPick()}
 if(hasSerial()&&!customerMode){navigator.serial.addEventListener('disconnect',e=>{if(e.target===serialPort){setPrinterStatus('Disconnected');toast('Receipt printer disconnected','err')}});
   navigator.serial.addEventListener('connect',e=>{if(!serialPort||e.target===serialPort){serialPort=e.target;ensureOpen().then(()=>setPrinterStatus('Ready')).catch(()=>{})}})}
+
+/* ================= PRINTER FINDER ================= */
+const BAUDS=[9600,19200,38400,115200,57600,4800];
+function plog(msg){const el=$('#printerLog');el.hidden=false;el.textContent+=msg+'\n';el.scrollTop=el.scrollHeight}
+function portLabel(p,i){const inf=p.getInfo();return 'Port '+(i+1)+(inf.usbVendorId?' (USB '+inf.usbVendorId.toString(16)+':'+(inf.usbProductId||0).toString(16)+')':' (built-in COM)')}
+async function refreshPortPick(){if(!hasSerial()||customerMode)return;const ports=await navigator.serial.getPorts();const sel=$('#portPick');
+  sel.innerHTML=ports.length?ports.map((p,i)=>`<option value="${i}" ${p===serialPort?'selected':''}>${esc(portLabel(p,i))}${p===serialPort?' – in use':''}</option>`).join(''):'<option value="">No ports allowed yet – click "Allow a port"</option>'}
+async function rawOpen(port,baud){try{if(port.readable||port.writable)await port.close()}catch(e){}
+  await port.open({baudRate:baud,dataBits:8,stopBits:1,parity:'none',bufferSize:4096,flowControl:'none'});try{await port.setSignals({dataTerminalReady:true,requestToSend:true})}catch(e){}}
+async function rawClose(port){try{await port.close()}catch(e){}}
+async function probePort(port,baud){ // ESC/POS real-time status (DLE EOT 1). A printer answers with one status byte.
+  await rawOpen(port,baud);let reader=null;const got=[];
+  try{const w=port.writable.getWriter();await w.write(new Uint8Array([16,4,1]));w.releaseLock();
+    if(port.readable){reader=port.readable.getReader();const end=Date.now()+700;
+      while(Date.now()<end){const r=await Promise.race([reader.read(),new Promise(res=>setTimeout(()=>res({timeout:true}),Math.max(0,end-Date.now())))]);if(r.timeout||r.done)break;if(r.value&&r.value.length){got.push(...r.value);break}}}}
+  finally{if(reader){try{await reader.cancel()}catch(e){}try{reader.releaseLock()}catch(e){}}await rawClose(port)}return got}
+async function findPrinter(){if(!hasSerial())return alert('Use Google Chrome or Microsoft Edge for the printer.');
+  const ports=await navigator.serial.getPorts();if(!ports.length)return toast('Click "Allow a port" first and pick COM1 (then COM2)','err');
+  await closePort();serialPort=null;$('#printerLog').textContent='';plog('Searching '+ports.length+' allowed port(s)…');let found=null;
+  outer:for(let i=0;i<ports.length;i++){for(const baud of BAUDS){let res;try{res=await probePort(ports[i],baud)}catch(e){plog(portLabel(ports[i],i)+': cannot open – '+portErrText(e));continue outer}
+      const ok=res.some(b=>(b&0x93)===0x12);plog(portLabel(ports[i],i)+' @ '+baud+': '+(res.length?'reply '+res.map(b=>b.toString(16).padStart(2,'0')).join(' ')+(ok?'  ✔ PRINTER':''):'no reply'));
+      if(ok){found={port:ports[i],i,baud};break outer}}}
+  if(found){serialPort=found.port;state.settings.portIndex=found.i;state.settings.serialPrinterInfo=found.port.getInfo();state.settings.printerBaud=found.baud;state.settings.printMode='serial';save();
+    try{await ensureOpen();await serialWrite(new EscPos().init().align(1).bold(true).line('PRINTER FOUND').bold(false).line(portLabel(found.port,found.i)).line(found.baud+' baud').feed(4).bytes());setPrinterStatus('Ready');plog('✔ Saved: '+portLabel(found.port,found.i)+' at '+found.baud+' baud. A confirmation slip was printed.');toast('Printer found and saved','ok')}catch(e){plog('Found but printing failed: '+e.message)}}
+  else{plog('No printer answered. Next: click "Print speed test on every port". If nothing readable prints, the printer is not on a COM port (it is USB/Windows-driver) – choose Print method: Windows printer driver.');setPrinterStatus('Not found')}
+  renderAdmin();refreshPortPick()}
+async function speedSheet(){const ports=await navigator.serial.getPorts();if(!ports.length)return toast('Click "Allow a port" first','err');
+  await closePort();serialPort=null;$('#printerLog').textContent='';plog('Sending a short test line at every speed on every port. Look at the paper: the READABLE line tells you the port and speed.');
+  for(let i=0;i<ports.length;i++){for(const baud of BAUDS){try{await rawOpen(ports[i],baud);const w=ports[i].writable.getWriter();
+        await w.write(new EscPos().init().line('LOUNGE TEST: PORT '+(i+1)+' SPEED '+baud).line('').bytes());await w.ready;w.releaseLock();await new Promise(r=>setTimeout(r,400));await rawClose(ports[i]);plog('Sent: Port '+(i+1)+' @ '+baud)}
+      catch(e){plog(portLabel(ports[i],i)+': cannot open – '+portErrText(e));await rawClose(ports[i]);break}}}
+  plog('Done. Pick that port in "Printer port", set that baud rate, then click Test print.');await refreshPortPick()}
 
 /* ================= REGISTER ================= */
 function nav(){const tabs=['register','inventory','history','purchase','admin'];
@@ -464,11 +506,12 @@ function printPurchaseOrder(){if(!state.pos.length)return toast('Add PO lines fi
   let done=false;const clean=()=>{if(done)return;done=true;document.body.classList.remove('printing');area.innerHTML=''};window.addEventListener('afterprint',clean,{once:true});window.print();setTimeout(clean,1500)}
 
 /* ---------- admin ---------- */
-function renderPrinterBits(){const on=!!serialPort&&printerStatus==='Ready';$('#printerState').textContent=serialPort?printerStatus:'Off';
+function renderPrinterBits(){if(state.settings.printMode==='driver'){$('#printerState').textContent='Windows driver';$('#sidePrinter').innerHTML='Printer: <span class="pill on">Windows driver</span>';$('#testDrawer').disabled=true;$('#testPrint').disabled=false;return}
+  const on=!!serialPort&&printerStatus==='Ready';$('#printerState').textContent=serialPort?printerStatus:'Off';
   $('#sidePrinter').innerHTML='Printer: <span class="pill '+(on?'on':'off')+'">'+(on?'Ready':esc(serialPort?printerStatus:'Not connected'))+'</span>';
   const b=$('[data-device="printer"]');if(b)b.textContent=serialPort?'Disconnect printer':'Connect serial printer';$('#testDrawer').disabled=$('#testPrint').disabled=!serialPort}
 function renderAdmin(){$('#terminalState').textContent=state.hardware.terminal?'On':'Off';const tb=$('[data-device="terminal"]');if(tb)tb.textContent=state.hardware.terminal?'Disconnect':'Connect';
-  const S=state.settings;$('#printerBaud').value=String(S.printerBaud);$('#flowControl').value=S.flowControl;$('#printerCols').value=String(S.printerCols);$('#drawerPin').value=String(S.drawerPin);$('#drawerOn').value=S.drawerOn;$('#autoPrint').checked=!!S.autoPrint;$('#autoCut').checked=!!S.autoCut;
+  const S=state.settings;$('#printerBaud').value=String(S.printerBaud);$('#flowControl').value=S.flowControl;$('#printerCols').value=String(S.printerCols);$('#drawerPin').value=String(S.drawerPin);$('#drawerOn').value=S.drawerOn;$('#autoPrint').checked=!!S.autoPrint;$('#printMode').value=S.printMode||'serial';$('#driverHelp').hidden=S.printMode!=='driver';$('#autoCut').checked=!!S.autoCut;
   if(document.activeElement!==$('#cashierPinSet'))$('#cashierPinSet').value=S.cashierPin;if(document.activeElement!==$('#adminPinSet'))$('#adminPinSet').value=S.adminPin;renderPrinterBits()}
 function savePins(){const c=$('#cashierPinSet').value.trim(),a=$('#adminPinSet').value.trim();if(!/^\d{4,8}$/.test(c)||!/^\d{4,8}$/.test(a))return toast('PINs must be 4–8 digits','err');if(c===a)return toast('Cashier and Admin PINs must differ','err');state.settings.cashierPin=c;state.settings.adminPin=a;save();$('#pinNotice').textContent='PINs updated.';setTimeout(()=>$('#pinNotice').textContent='',2500)}
 
@@ -520,10 +563,15 @@ $('#drawerPin').onchange=()=>setS('drawerPin',Number($('#drawerPin').value));
 $('#drawerOn').onchange=()=>setS('drawerOn',$('#drawerOn').value);
 $('#autoPrint').onchange=()=>setS('autoPrint',$('#autoPrint').checked);
 $('#autoCut').onchange=()=>setS('autoCut',$('#autoCut').checked);
-$('#testPrint').onclick=async()=>{try{await serialWrite(buildTestBytes());setPrinterStatus('Ready');toast('Test page sent','ok')}catch(e){setPrinterStatus('Error');toast('Printer error: '+e.message,'err')}};
+$('#testPrint').onclick=async()=>{if(state.settings.printMode==='driver'){const demo={id:'TEST',date:new Date().toISOString(),items:[{name:'Printer test',price:0,qty:1}],totals:{sub:0,disc:0,tax:0,total:0},pay:'Cash'};return browserPrintReceipt(demo,false)}try{await serialWrite(buildTestBytes());setPrinterStatus('Ready');toast('Test page sent','ok')}catch(e){setPrinterStatus('Error');toast('Printer error: '+e.message,'err')}};
 $('#testDrawer').onclick=async()=>{try{await serialWrite(new EscPos().init().drawer(Number(state.settings.drawerPin)||0).bytes());setPrinterStatus('Ready');toast('Drawer signal sent','ok')}catch(e){setPrinterStatus('Error');toast('Drawer error: '+e.message,'err')}};
 $('[data-device="terminal"]').onclick=()=>{state.hardware.terminal=!state.hardware.terminal;save();render()};
 $('[data-device="printer"]').onclick=connectSerialPrinter;
+$('#printMode').onchange=()=>{setS('printMode',$('#printMode').value);renderAdmin()};
+$('#allowPort').onclick=async()=>{if(!hasSerial())return alert('Use Google Chrome or Microsoft Edge.');try{await navigator.serial.requestPort();toast('Port allowed','ok')}catch(e){}refreshPortPick()};
+$('#findPrinter').onclick=async()=>{const b=$('#findPrinter');b.disabled=true;b.textContent='Searching…';try{await findPrinter()}finally{b.disabled=false;b.textContent='Find printer automatically'}};
+$('#speedSheet').onclick=speedSheet;
+$('#portPick').onchange=async()=>{const ports=await navigator.serial.getPorts(),i=Number($('#portPick').value);if(!ports[i])return;await closePort();serialPort=ports[i];state.settings.portIndex=i;state.settings.serialPrinterInfo=ports[i].getInfo();save();try{await ensureOpen();setPrinterStatus('Ready')}catch(e){setPrinterStatus('Error');toast(e.message,'err')}refreshPortPick()};
 if(channel&&!customerMode)channel.addEventListener('message',e=>{if(e.data&&e.data.type==='hello')broadcast()});
 
 /* ================= START ================= */
