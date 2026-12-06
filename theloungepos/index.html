@@ -5,23 +5,530 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Lounge POS</title>
 <style>
-:root{--ink:#1d1a16;--bg:#f5f2ed;--line:#ded8cc;--muted:#756f66;--coffee:#6b4b2f;--gold:#b89a63;--red:#ad4a3f;--cream:#fffaf1}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Segoe UI,Arial,sans-serif}.customer-display{height:100vh;overflow:hidden;display:flex;flex-direction:column;padding:clamp(18px,3vw,40px);background:#f7f4ef}.customer-display #customerScreen{width:min(100%,1000px);flex:1;min-height:0;margin:0 auto;display:flex;flex-direction:column}.customer-display .customer-head{flex:none;border-bottom:1px solid var(--line);padding-bottom:18px}.customer-display h1{font-size:clamp(26px,3vw,38px);margin:0}.customer-display .customer-items{flex:1;min-height:0;overflow-y:auto;margin:10px 0;display:grid;align-content:start}.customer-display .customer-line{display:grid;grid-template-columns:1fr auto;gap:18px;padding:18px 6px;border-bottom:1px solid var(--line);font-size:clamp(18px,2vw,24px)}.customer-display .customer-line span small{display:block;color:var(--muted);font-size:.78em;margin-top:4px}.customer-display .customer-summary{flex:none;margin-top:auto;padding-top:12px}.customer-display .customer-total{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;background:#211d18;color:#fff;border-radius:8px;font-size:clamp(24px,3vw,38px);font-weight:800}.customer-display .customer-empty{padding:12vh 0;text-align:center;color:var(--muted);font-size:22px}button,input,select{font:inherit}button{border:0;border-radius:8px;padding:10px 12px;font-weight:700;cursor:pointer}.shell{display:grid;grid-template-columns:265px 1fr;min-height:100vh}.side{background:#211d18;color:#fff;padding:20px;display:flex;flex-direction:column;gap:18px}.brand,.login-brand{display:flex;align-items:center;gap:12px}.brand{align-items:flex-start}.lounge-mark{width:150px;min-width:150px;height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#191713;text-shadow:0 1px 0 #fff9,0 2px 3px #0005}.side .lounge-mark,.receipt .lounge-mark{color:#f3efe5;text-shadow:0 1px 0 #fff5,0 2px 3px #000}.lounge-top{display:flex;align-items:center;gap:10px;font-family:Georgia,'Times New Roman',serif;font-size:18px;font-weight:900;letter-spacing:.28em;text-indent:.28em}.lounge-top:before,.lounge-top:after{content:"";display:block;width:42px;height:3px;background:currentColor;box-shadow:0 2px 2px #0005}.lounge-main{font-family:Georgia,'Times New Roman',serif;font-size:38px;font-weight:900;letter-spacing:.11em;text-indent:.11em;line-height:1}.lounge-mark.compact{width:130px;min-width:130px;height:70px}.lounge-mark.compact .lounge-main{font-size:28px}.lounge-mark.compact .lounge-top{font-size:14px}.lounge-mark.compact .lounge-top:before,.lounge-mark.compact .lounge-top:after{width:32px}.receipt .lounge-mark{width:150px;height:78px;margin:0 auto 8px}.brand strong,.brand small{display:block}.brand small,.muted{color:#c4bbae}.nav{display:grid;gap:8px}.nav button{text-align:left;background:transparent;color:#f5efe5}.nav button.active,.nav button:hover{background:#393229}.main{padding:22px;min-width:0}.top{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:16px}.top h1{margin:0;font-size:1.55rem}.top p{margin:.25rem 0 0;color:var(--muted)}.search{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px}.search input{border:0;outline:0;min-width:260px}.view{display:none}.view.active{display:block}.grid{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:16px}.panel,.cart,.box,.metric,.modal-card{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 0 #00000008}.panel,.box{padding:16px}.head{display:flex;justify-content:space-between;gap:12px;align-items:start;margin-bottom:12px}.head h2{margin:0;font-size:1.1rem}.cats{display:flex;flex-wrap:wrap;gap:8px}.cats button,.ghost{background:#f0e9dd;color:#332a20}.cats button.active,.primary{background:var(--coffee);color:#fff}.danger{background:var(--red);color:#fff}.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}.product{text-align:left;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;min-height:126px}.product b{display:block}.product small{color:var(--muted)}.price{margin-top:8px;color:var(--coffee);font-weight:800}.cart{padding:16px;position:sticky;top:18px}.cart-list{display:grid;gap:8px;max-height:260px;overflow:auto}.item{display:grid;grid-template-columns:1fr auto;gap:8px;border:1px solid var(--line);border-radius:8px;padding:9px}.qty{display:flex;gap:6px;align-items:center}.qty button{padding:4px 8px;background:#f0e9dd}.field{display:block;margin:8px 0}.field input,.field select{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff}.row{display:flex;justify-content:space-between;gap:10px}.total{font-size:1.18rem;font-weight:900;border-top:1px dashed #bcb1a1;padding-top:9px}.totals{display:grid;gap:8px;margin-top:12px}.pay{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.lock{position:fixed;inset:0;background:#f5f2edf2;z-index:5;display:grid;place-items:center;padding:18px}.lock.unlocked{display:none}.lock-card{width:min(480px,100%);background:#fff;border:1px solid var(--line);border-radius:8px;padding:22px;box-shadow:0 20px 50px #2c1d1022}.lock-card .lounge-mark{color:#1c1813}.roles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.roles button{background:#f0e9dd;color:#332a20}.roles button.active{background:#211d18;color:#fff}.metrics{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px;margin-bottom:14px}.metric{padding:14px}.metric span{color:var(--muted)}.metric strong{display:block;font-size:1.45rem;margin-top:5px}table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--muted);font-size:.86rem}.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.device{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);border-radius:8px;padding:12px;margin:8px 0}.modal{border:0;border-radius:8px;padding:0;width:min(440px,calc(100% - 24px))}.modal::backdrop{background:#18120c88}.modal-card{padding:18px}.receipt{font-family:Courier New,monospace;background:#fff;border:1px solid var(--line);padding:16px;margin-top:10px}.receipt h3,.receipt p{text-align:center;margin:4px 0}.actions{display:flex;gap:8px;flex-wrap:wrap}.notice{margin-top:8px;color:var(--coffee);font-weight:700}.expiry-risk{background:#fff2d8}.expiry-risk td{border-bottom-color:#d2a85f}.badge{display:inline-block;border-radius:999px;padding:3px 8px;font-size:.78rem;font-weight:800}.badge.warn{background:#ad4a3f;color:#fff}.badge.ok{background:#f0e9dd;color:#4c4338}@media(max-width:900px){.shell{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.top{display:block}.search{display:block;margin-top:12px}.metrics{grid-template-columns:1fr 1fr}.cart{position:static}}@media(max-width:560px){.main{padding:14px}.metrics{grid-template-columns:1fr}.products{grid-template-columns:1fr}.search input{min-width:0;width:100%}.brand{align-items:center}.lounge-mark.compact{width:120px;min-width:120px}.lounge-mark.compact .lounge-main{font-size:26px}}@media print{body *{visibility:hidden!important}body.printing-sale #receipt,body.printing-sale #receipt *{visibility:visible!important}body.printing-sale #receipt{position:fixed;left:0;top:0;width:100%;border:0}body.printing-po #poPrint,body.printing-po #poPrint *{visibility:visible!important}body.printing-po #poPrint{position:fixed;left:0;top:0;width:100%;border:0}}
+:root{--ink:#1d1a16;--bg:#f5f2ed;--line:#ded8cc;--muted:#756f66;--coffee:#6b4b2f;--gold:#b89a63;--red:#ad4a3f;--green:#2f7d4f;--cream:#fffaf1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Segoe UI,Arial,sans-serif}
+button,input,select{font:inherit}
+button{border:0;border-radius:8px;padding:10px 12px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.shell{display:grid;grid-template-columns:265px 1fr;min-height:100vh}
+.side{background:#211d18;color:#fff;padding:20px;display:flex;flex-direction:column;gap:18px}
+.brand,.login-brand{display:flex;align-items:center;gap:12px}.brand{align-items:flex-start}
+.lounge-mark{width:150px;min-width:150px;height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#191713;text-shadow:0 1px 0 #fff9,0 2px 3px #0005}
+.side .lounge-mark{color:#f3efe5;text-shadow:0 1px 0 #fff5,0 2px 3px #000}
+.lounge-top{display:flex;align-items:center;gap:10px;font-family:Georgia,'Times New Roman',serif;font-size:18px;font-weight:900;letter-spacing:.28em;text-indent:.28em}
+.lounge-top:before,.lounge-top:after{content:"";display:block;width:42px;height:3px;background:currentColor;box-shadow:0 2px 2px #0005}
+.lounge-main{font-family:Georgia,'Times New Roman',serif;font-size:38px;font-weight:900;letter-spacing:.11em;text-indent:.11em;line-height:1}
+.lounge-mark.compact{width:130px;min-width:130px;height:70px}.lounge-mark.compact .lounge-main{font-size:28px}.lounge-mark.compact .lounge-top{font-size:14px}.lounge-mark.compact .lounge-top:before,.lounge-mark.compact .lounge-top:after{width:32px}
+.brand strong,.brand small{display:block}.brand small,.muted{color:#8d857a}.side .muted,.side small{color:#c4bbae}
+.nav{display:grid;gap:8px}.nav button{text-align:left;background:transparent;color:#f5efe5}.nav button.active,.nav button:hover{background:#393229}
+.main{padding:22px;min-width:0}
+.top{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:16px}.top h1{margin:0;font-size:1.55rem}.top p{margin:.25rem 0 0;color:var(--muted)}
+.search{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px}.search input{border:0;outline:0;min-width:260px}
+.view{display:none}.view.active{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:16px}
+.panel,.cart,.box,.metric,.modal-card{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 0 #00000008}
+.panel,.box{padding:16px}
+.head{display:flex;justify-content:space-between;gap:12px;align-items:start;margin-bottom:12px}.head h2{margin:0;font-size:1.1rem}
+.cats{display:flex;flex-wrap:wrap;gap:8px}.cats button,.ghost{background:#f0e9dd;color:#332a20}.cats button.active,.primary{background:var(--coffee);color:#fff}.danger{background:var(--red);color:#fff}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.product{text-align:left;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;min-height:126px;transition:transform .12s,box-shadow .12s}
+.product:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 16px #2c1d1014}
+.product b{display:block}.product small{color:var(--muted)}.price{margin-top:8px;color:var(--coffee);font-weight:800}
+.cart{padding:16px;position:sticky;top:18px}
+.cart-list{display:grid;gap:8px;max-height:280px;overflow:auto;margin-top:8px}
+.item{display:grid;grid-template-columns:1fr auto;gap:8px;border:1px solid var(--line);border-radius:8px;padding:9px}
+.qty{display:flex;gap:6px;align-items:center}.qty button{padding:4px 9px;background:#f0e9dd}.qty .x{background:#f6dcd8;color:var(--red)}
+.field{display:block;margin:8px 0}.field input,.field select{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff}
+.check{display:flex;gap:8px;align-items:center;margin:10px 0}
+.row{display:flex;justify-content:space-between;gap:10px}
+.total{font-size:1.18rem;font-weight:900;border-top:1px dashed #bcb1a1;padding-top:9px}
+.totals{display:grid;gap:8px;margin-top:12px}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.pay button{padding:14px}
+.lock{position:fixed;inset:0;background:#f5f2edf2;z-index:5;display:grid;place-items:center;padding:18px}.lock.unlocked{display:none}
+.lock-card{width:min(480px,100%);background:#fff;border:1px solid var(--line);border-radius:8px;padding:22px;box-shadow:0 20px 50px #2c1d1022}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.roles button{background:#f0e9dd;color:#332a20}.roles button.active{background:#211d18;color:#fff}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.metric{padding:14px}.metric span{color:var(--muted)}.metric strong{display:block;font-size:1.45rem;margin-top:5px}
+table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--muted);font-size:.86rem}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.device{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border:1px solid var(--line);border-radius:8px;padding:12px;margin:8px 0}
+.device .btns{display:grid;gap:8px;min-width:190px}
+.modal{border:0;border-radius:10px;padding:0;width:min(440px,calc(100% - 24px))}.modal::backdrop{background:#18120c88}.modal-card{padding:18px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.notice{margin-top:8px;color:var(--coffee);font-weight:700}
+.risk{background:#fff2d8}.risk td{border-bottom-color:#d2a85f}.expired{background:#fde3df}
+.badge{display:inline-block;border-radius:999px;padding:3px 8px;font-size:.78rem;font-weight:800;margin:1px 0}.badge.warn{background:#ad4a3f;color:#fff}.badge.amber{background:#d99a2b;color:#fff}.badge.ok{background:#f0e9dd;color:#4c4338}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.8rem;font-weight:700}.pill.on{background:#dff3e6;color:var(--green)}.pill.off{background:#f3e3e0;color:var(--red)}
+/* 57mm thermal receipt preview */
+.receipt57{width:57mm;max-width:100%;margin:10px auto 0;padding:3mm 2.5mm;background:#fff;border:1px dashed #ccc;font-family:'Courier New',Consolas,monospace;font-size:11px;line-height:1.35;color:#000}
+.receipt57 .c{text-align:center}.receipt57 .r{display:flex;justify-content:space-between;gap:6px}.receipt57 .r span:last-child{white-space:nowrap}
+.receipt57 .hr{border-top:1px dashed #000;margin:4px 0}.receipt57 .big{font-size:15px;font-weight:900}.receipt57 .brand57{font-size:18px;font-weight:900;letter-spacing:.12em;text-align:center}.receipt57 small{font-size:10px}
+.po-sheet{font-family:'Courier New',monospace;background:#fff;border:1px solid var(--line);padding:16px;margin-top:12px}.po-sheet h3,.po-sheet p{text-align:center;margin:4px 0}
+#printArea{display:none}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);background:#211d18;color:#fff;padding:12px 18px;border-radius:10px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}#toast.err{background:var(--red)}#toast.ok{background:var(--green)}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.top{display:block}.search{display:block;margin-top:12px}.metrics{grid-template-columns:1fr 1fr}.cart{position:static}}
+@media(max-width:560px){.main{padding:14px}.metrics{grid-template-columns:1fr}.products{grid-template-columns:1fr}.search input{min-width:0;width:100%}}
+@media print{
+  body.printing>*:not(#printArea){display:none!important}
+  body.printing #printArea{display:block}
+  body.printing #printArea .receipt57{border:0;margin:0;width:57mm;padding:2mm 2.5mm}
+}
+
+/* ================= CUSTOMER DISPLAY ================= */
+body.customer-display{background:#f4f8ff;height:100vh;overflow:hidden;cursor:none}
+body.customer-display .shell,body.customer-display dialog,body.customer-display #toast{display:none!important}
+#customerScreen{position:relative;height:100vh;display:flex;flex-direction:column;gap:clamp(12px,2.2vh,24px);padding:clamp(18px,3vw,46px);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:#1c2140}
+#customerScreen[hidden]{display:none}
+.cd-bg{position:fixed;inset:0;overflow:hidden;z-index:0;background:linear-gradient(135deg,#eef7ff 0%,#fff4fa 50%,#fff9ec 100%)}
+.cd-bg i{position:absolute;border-radius:50%;filter:blur(80px);opacity:.5;animation:cdDrift 22s ease-in-out infinite alternate;will-change:transform}
+.cd-bg i:nth-child(1){width:55vmax;height:55vmax;background:#00c2ff;top:-22vmax;left:-14vmax}
+.cd-bg i:nth-child(2){width:50vmax;height:50vmax;background:#ff4fa3;bottom:-26vmax;right:-14vmax;animation-duration:27s}
+.cd-bg i:nth-child(3){width:34vmax;height:34vmax;background:#ffc93c;top:28%;left:48%;opacity:.38;animation-duration:31s}
+.cd-bg i:nth-child(4){width:40vmax;height:40vmax;background:#8a63ff;bottom:-14vmax;left:-12vmax;opacity:.33;animation-duration:25s}
+@keyframes cdDrift{to{transform:translate(7vmax,-5vmax) scale(1.14)}}
+#customerScreen>*:not(.cd-bg){position:relative;z-index:1}
+.cd-head{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.cd-brand{display:flex;align-items:baseline;gap:.35em;font-family:Georgia,'Times New Roman',serif;font-weight:900;letter-spacing:.14em;font-size:clamp(28px,3.6vw,50px);background:linear-gradient(90deg,#0095ff,#8a63ff,#ff3d9a,#ff9500,#0095ff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:cdHue 10s linear infinite}
+.cd-brand .cd-the{font-size:.48em}
+@keyframes cdHue{to{background-position:300% 0}}
+.cd-count{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border-radius:999px;padding:10px 22px;font-weight:700;font-size:clamp(15px,1.5vw,22px);color:#343a66;box-shadow:0 8px 24px rgba(70,90,190,.12)}
+.cd-dot{width:11px;height:11px;border-radius:50%;background:#1fd38a;box-shadow:0 0 0 0 rgba(31,211,138,.6);animation:cdPing 1.8s infinite}
+@keyframes cdPing{70%{box-shadow:0 0 0 12px rgba(31,211,138,0)}100%{box-shadow:0 0 0 0 rgba(31,211,138,0)}}
+.cd-items{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:clamp(8px,1.4vh,14px);padding:6px 6px 10px;scrollbar-width:none}
+.cd-items::-webkit-scrollbar{display:none}
+.cd-line{--acc:#00b4ff;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(12px,1.6vw,22px);background:rgba(255,255,255,.9);backdrop-filter:blur(12px);border-radius:20px;padding:clamp(12px,1.9vh,22px) clamp(16px,2vw,30px);box-shadow:0 10px 30px rgba(60,80,170,.10);border-left:7px solid var(--acc);font-size:clamp(18px,2.1vw,30px);transition:box-shadow .4s,transform .4s}
+.cd-line.latest{box-shadow:0 0 0 3px var(--acc),0 16px 36px rgba(60,80,170,.18);transform:scale(1.01)}
+.cd-line.enter{animation:cdIn .6s cubic-bezier(.18,.9,.28,1.15) both}
+.cd-line.leave{animation:cdOut .35s ease forwards}
+@keyframes cdIn{from{opacity:0;transform:translateX(60px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes cdOut{to{opacity:0;transform:translateX(-50px) scale(.95);height:0;padding-top:0;padding-bottom:0;margin:0}}
+.cd-qty{min-width:2.3em;height:2.3em;padding:0 .4em;border-radius:14px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.85em;box-shadow:0 6px 14px rgba(0,0,0,.12)}
+.cd-qty.bump{animation:cdBump .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes cdBump{40%{transform:scale(1.35)}}
+.cd-name{min-width:0}.cd-name b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cd-name small{display:block;color:#6a7098;font-size:.66em;margin-top:2px}
+.cd-amt{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cd-empty{margin:auto;text-align:center;color:#4a5080;animation:cdFade .7s both}
+.cd-empty .cd-ring{width:clamp(70px,9vw,120px);height:clamp(70px,9vw,120px);margin:0 auto 22px;border-radius:50%;background:conic-gradient(#00c2ff,#8a63ff,#ff3d9a,#ffc93c,#00c2ff);animation:cdSpin 6s linear infinite;-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%)}
+.cd-empty p{margin:0;font-size:clamp(22px,2.6vw,36px);font-weight:700}
+@keyframes cdSpin{to{transform:rotate(1turn)}}
+@keyframes cdFade{from{opacity:0;transform:translateY(14px)}}
+.cd-total{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;border-radius:26px;padding:clamp(18px,3.2vh,34px) clamp(24px,3vw,44px);color:#fff;background:linear-gradient(110deg,#00b4ff,#8a63ff 45%,#ff3d9a 80%,#ff9500);background-size:220% 100%;animation:cdFlow 12s ease-in-out infinite alternate;box-shadow:0 20px 44px rgba(138,99,255,.35)}
+@keyframes cdFlow{to{background-position:100% 0}}
+.cd-total:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-110%)}
+.cd-total.flash:after{animation:cdShine .9s ease}
+@keyframes cdShine{to{transform:translateX(110%)}}
+.cd-total-label{font-size:clamp(20px,2.4vw,34px);font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.cd-total-amt{font-size:clamp(38px,5.8vw,82px);font-weight:900;font-variant-numeric:tabular-nums;text-shadow:0 4px 18px rgba(0,0,0,.15)}
+@media (prefers-reduced-motion:reduce){#customerScreen *,.cd-bg i{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div id="customerScreen" hidden><header class="customer-head"><h1>Current Order</h1></header><div id="customerItems" class="customer-items"></div><div id="customerSummary" class="customer-summary"></div></div>
+
+<!-- Customer-facing display (opened with ?display=customer) -->
+<div id="customerScreen" hidden>
+  <div class="cd-bg"><i></i><i></i><i></i><i></i></div>
+  <header class="cd-head">
+    <div class="cd-brand"><span class="cd-the">THE</span><span>LOUNGE</span></div>
+    <div class="cd-count"><span class="cd-dot"></span><span id="cdCount">0 items</span></div>
+  </header>
+  <div id="customerItems" class="cd-items"></div>
+  <div id="cdTotalBox" class="cd-total"><span class="cd-total-label">Total</span><span id="cdTotal" class="cd-total-amt">Rs. 0.00</span></div>
+</div>
+
 <div class="shell">
-<aside class="side"><div class="brand"><div class="lounge-mark compact"><div class="lounge-top">THE</div><div class="lounge-main">LOUNGE</div></div><div><strong>The Lounge</strong><small>Point of Sale</small></div></div><nav id="nav" class="nav"></nav><div class="muted" style="margin-top:auto"><b>Register open</b><br><span id="clock">--:--</span></div></aside>
-<main class="main"><section class="top"><div><h1>The Lounge POS</h1><p>Cafe sales, inventory, payments, receipts, purchase orders, and sales history.</p></div><label class="search">Search <input id="search" placeholder="Item, SKU, or barcode"></label></section>
-<section id="register" class="view active"><div id="lock" class="lock"><div class="lock-card"><div class="login-brand"><div class="lounge-mark"><div class="lounge-top">THE</div><div class="lounge-main">LOUNGE</div></div><div><strong>The Lounge</strong><span class="muted">Secure POS Login</span></div></div><h2>Login Required</h2><p class="muted">Cashiers can use the register only. Admins can access everything.</p><div class="roles"><button type="button" data-role="cashier" class="active">Cashier</button><button type="button" data-role="admin">Admin</button></div><form id="login"><label class="field"><span id="pinLabel">Cashier PIN</span><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Enter PIN"></label><button type="submit" class="primary" style="width:100%">Login</button></form></div></div><div class="grid"><section class="panel"><div class="head"><div><h2>Menu Catalog</h2><p id="count" class="muted">0 items</p></div><div id="cats" class="cats"></div></div><div id="products" class="products"></div></section><aside class="cart"><div class="head"><div><h2>Invoice</h2><p id="cartCount" class="muted">No items</p></div><button id="logout" class="ghost" type="button">Logout</button></div><form id="scan"><label class="field">Barcode scanner<input id="barcode" placeholder="Scan printed barcode, then Enter"></label><small id="scanHint" class="muted">Connect scanner in Admin first.</small></form><div id="cart" class="cart-list"></div><div class="form-grid"><label class="field">Discount %<input id="disc" type="number" value="0"></label><label class="field">Tax %<input id="tax" type="number" value="8.5"></label></div><div id="totals" class="totals"></div><div class="pay"><button id="cash" class="primary" type="button">Cash</button><button id="card" class="primary" type="button">Card</button></div><button id="clear" class="ghost" type="button" style="width:100%;margin-top:8px">Clear cart</button></aside></div></section>
-<section id="inventory" class="view"><div class="box"><div class="head"><div><h2>Inventory</h2><p class="muted">Add, remove, and manage cafe stock manually. Items with stock below 3 are highlighted.</p></div></div><div class="form-grid"><label class="field">Name<input id="newName" placeholder="Item name"></label><label class="field">SKU<input id="newSku" placeholder="SKU"></label><label class="field">Barcode<input id="newBarcode" placeholder="Barcode"></label><label class="field">Category<input id="newCat" placeholder="Category"></label><label class="field">Price<input id="newPrice" type="number" min="0" value="0"></label><label class="field">Stock<input id="newStock" type="number" min="0" value="0"></label><label class="field">Expiry date<input id="newExpiry" type="date"></label></div><button id="addProduct" class="primary" type="button">Add item</button><div style="overflow:auto;margin-top:12px"><table><thead><tr><th>Item</th><th>SKU</th><th>Barcode</th><th>Price</th><th>Stock</th><th>Expiry</th><th>Status</th><th>Action</th></tr></thead><tbody id="inv"></tbody></table></div></div></section>
-<section id="history" class="view"><div class="metrics"><div class="metric"><span>Revenue</span><strong id="rev">Rs. 0.00</strong></div><div class="metric"><span>Sales</span><strong id="salesCount">0</strong></div><div class="metric"><span>Items sold</span><strong id="itemsSold">0</strong></div><div class="metric"><span>Low stock</span><strong id="lowStock">0</strong></div></div><div class="box"><h2>Sales History</h2><table><thead><tr><th>Invoice</th><th>Date</th><th>Items Sold</th><th>Payment</th><th>Total</th></tr></thead><tbody id="sales"></tbody></table></div></section>
-<section id="purchase" class="view"><div class="box"><div class="head"><div><h2>Purchase Orders</h2><p class="muted">Create orders for new cafe stock and print them.</p></div><button id="printPo" class="primary">Print PO</button></div><div class="form-grid"><label class="field">Supplier<input id="supplier" placeholder="Supplier name"></label><label class="field">Item<select id="poProduct"></select></label><label class="field">Quantity<input id="poQty" type="number" value="1"></label><label class="field">Unit cost<input id="poCost" type="number" value="0"></label></div><button id="addPo" class="ghost" style="margin-top:10px">Add line</button><button id="savePo" class="primary" style="margin-top:10px">Save PO</button><div id="poPrint" class="receipt"><div class="lounge-mark"><div class="lounge-top">THE</div><div class="lounge-main">LOUNGE</div></div><h3>The Lounge</h3><p>DHA Phase 8 Broadway Lahore</p><p>Purchase Order</p><div id="poLines"></div><div class="row total"><span>Total</span><span id="poTotal">Rs. 0.00</span></div></div></div></section>
-<section id="admin" class="view"><div class="metrics"><div class="metric"><span>Today Revenue</span><strong id="adminRev">Rs. 0.00</strong></div><div class="metric"><span>Printer</span><strong id="printerState">Off</strong></div><div class="metric"><span>Card Machine</span><strong id="terminalState">Off</strong></div><div class="metric"><span>Scanner</span><strong id="scannerState">Off</strong></div></div><div class="box"><h2>Admin PIN Settings</h2><div class="form-grid"><label class="field">Cashier PIN<input id="cashierPinSet" type="password" inputmode="numeric"></label><label class="field">Admin PIN<input id="adminPinSet" type="password" inputmode="numeric"></label></div><button id="savePins" class="primary" type="button">Save PINs</button><p id="pinNotice" class="notice"></p></div><div class="box" style="margin-top:14px"><h2>Hardware Connections</h2><div class="device"><div><b>Credit/Debit Card Machine</b><p class="muted">Swipe or insert cards for transactions.</p></div><button class="primary" data-device="terminal">Connect</button></div><div class="device"><div><b>Built-in Serial Receipt Printer</b><p class="muted">Serial printer and cash-drawer connection.</p><label class="field">Baud rate<select id="printerBaud"><option value="9600">9600</option><option value="19200">19200</option><option value="38400">38400</option><option value="115200">115200</option></select></label><label class="field">Drawer connector<select id="drawerPin"><option value="0">Pin 2</option><option value="1">Pin 5</option></select></label></div><div><button class="primary" data-device="printer">Connect serial printer</button><button class="ghost" id="testDrawer" type="button" disabled>Test drawer</button></div></div><div class="device"><div><b>Barcode Scanner</b><p class="muted">Scan printed item barcodes.</p></div><button class="primary" data-device="scanner">Connect</button></div></div></section></main></div>
-<dialog id="payModal" class="modal"><form method="dialog" id="payForm" class="modal-card"><div class="head"><h2 id="payTitle">Payment</h2><button>Close</button></div><div id="payBody"></div><button id="complete" class="primary" style="width:100%;margin-top:12px">Complete sale</button></form></dialog>
-<dialog id="receiptModal" class="modal"><div class="modal-card"><div class="head"><h2>Invoice receipt</h2><button onclick="receiptModal.close()">Close</button></div><div id="receipt" class="receipt"></div><button class="primary" onclick="printSaleReceipt()" style="width:100%;margin-top:10px">Print receipt</button></div></dialog>
+<aside class="side">
+  <div class="brand"><div class="lounge-mark compact"><div class="lounge-top">THE</div><div class="lounge-main">LOUNGE</div></div><div><strong>The Lounge</strong><small>Point of Sale</small></div></div>
+  <nav id="nav" class="nav"></nav>
+  <div class="muted" style="margin-top:auto"><b>Register open</b><br><span id="who"></span><br><span id="clock">--:--</span><br><small id="sidePrinter"></small></div>
+</aside>
+<main class="main">
+<section class="top"><div><h1>The Lounge POS</h1><p>Cafe sales, inventory, payments, receipts, purchase orders, and sales history.</p></div><label class="search">Search <input id="search" placeholder="Item, SKU, or barcode" autocomplete="off"></label></section>
+
+<section id="register" class="view active">
+  <div id="lock" class="lock"><div class="lock-card">
+    <div class="login-brand"><div class="lounge-mark"><div class="lounge-top">THE</div><div class="lounge-main">LOUNGE</div></div><div><strong>The Lounge</strong><br><span class="muted">Secure POS Login</span></div></div>
+    <h2>Login Required</h2><p class="muted">Cashiers can use the register only. Admins can access everything.</p>
+    <div class="roles"><button type="button" data-role="cashier" class="active">Cashier</button><button type="button" data-role="admin">Admin</button></div>
+    <form id="login"><label class="field"><span id="pinLabel">Cashier PIN</span><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Enter PIN"></label><button type="submit" class="primary" style="width:100%">Login</button></form>
+  </div></div>
+  <div class="grid">
+    <section class="panel"><div class="head"><div><h2>Menu Catalog</h2><p id="count" class="muted">0 items</p></div><div id="cats" class="cats"></div></div><div id="products" class="products"></div></section>
+    <aside class="cart">
+      <div class="head"><div><h2>Invoice</h2><p id="cartCount" class="muted">No items</p></div><button id="logout" class="ghost" type="button">Logout</button></div>
+      <form id="scan"><label class="field">Barcode scanner<input id="barcode" placeholder="Scan barcode (or type + Enter)" autocomplete="off"></label><small class="muted">Scanning works anywhere on the register screen.</small></form>
+      <div id="cart" class="cart-list"></div>
+      <div class="form-grid"><label class="field">Discount %<input id="disc" type="number" min="0" max="100" value="0"></label><label class="field">Tax %<input id="tax" type="number" min="0" max="100" step="0.1" value="8.5"></label></div>
+      <div id="totals" class="totals"></div>
+      <div class="pay"><button id="cash" class="primary" type="button">Cash</button><button id="card" class="primary" type="button">Card</button></div>
+      <button id="clear" class="ghost" type="button" style="width:100%;margin-top:8px">Clear cart</button>
+    </aside>
+  </div>
+</section>
+
+<section id="inventory" class="view"><div class="box">
+  <div class="head"><div><h2 id="invTitle">Inventory</h2><p class="muted">Add, edit and remove stock. Tip: click the Barcode box and scan the product to fill it. Stock below 3 and items expiring within 30 days are highlighted.</p></div></div>
+  <div class="form-grid">
+    <label class="field">Name<input id="newName" placeholder="Item name"></label>
+    <label class="field">SKU<input id="newSku" placeholder="Auto if blank"></label>
+    <label class="field">Barcode<input id="newBarcode" placeholder="Scan or type" autocomplete="off"></label>
+    <label class="field">Category<input id="newCat" placeholder="Category" list="catList"></label>
+    <label class="field">Price (Rs.)<input id="newPrice" type="number" min="0" step="0.01" value="0"></label>
+    <label class="field">Stock<input id="newStock" type="number" min="0" step="1" value="0"></label>
+    <label class="field">Expiry date<input id="newExpiry" type="date"></label>
+  </div>
+  <datalist id="catList"></datalist>
+  <div class="actions"><button id="addProduct" class="primary" type="button">Add item</button><button id="cancelEdit" class="ghost" type="button" hidden>Cancel edit</button></div>
+  <div style="overflow:auto;margin-top:12px"><table><thead><tr><th>Item</th><th>SKU</th><th>Barcode</th><th>Category</th><th>Price</th><th>Stock</th><th>Expiry</th><th>Status</th><th>Action</th></tr></thead><tbody id="inv"></tbody></table></div>
+</div></section>
+
+<section id="history" class="view">
+  <div class="metrics"><div class="metric"><span>Revenue</span><strong id="rev">Rs. 0.00</strong></div><div class="metric"><span>Sales</span><strong id="salesCount">0</strong></div><div class="metric"><span>Items sold</span><strong id="itemsSold">0</strong></div><div class="metric"><span>Low stock</span><strong id="lowStock">0</strong></div></div>
+  <div class="box"><h2>Sales History</h2><div style="overflow:auto"><table><thead><tr><th>Invoice</th><th>Date</th><th>Items Sold</th><th>Payment</th><th>Total</th><th></th></tr></thead><tbody id="sales"></tbody></table></div></div>
+</section>
+
+<section id="purchase" class="view"><div class="box">
+  <div class="head"><div><h2>Purchase Orders</h2><p class="muted">Create orders for new cafe stock and print them.</p></div><button id="printPo" class="primary" type="button">Print PO</button></div>
+  <div class="form-grid"><label class="field">Supplier<input id="supplier" placeholder="Supplier name"></label><label class="field">Item<select id="poProduct"></select></label><label class="field">Quantity<input id="poQty" type="number" min="1" value="1"></label><label class="field">Unit cost<input id="poCost" type="number" min="0" value="0"></label></div>
+  <div class="actions"><button id="addPo" class="ghost" type="button">Add line</button><button id="clearPo" class="ghost" type="button">Clear lines</button><button id="savePo" class="primary" type="button">Save PO</button></div>
+  <div id="poPrint" class="po-sheet"></div>
+  <h3 style="margin-top:18px">Saved purchase orders</h3><div id="poHistory" class="muted">None yet.</div>
+</div></section>
+
+<section id="admin" class="view">
+  <div class="metrics"><div class="metric"><span>Today Revenue</span><strong id="adminRev">Rs. 0.00</strong></div><div class="metric"><span>Printer / Drawer</span><strong id="printerState">Off</strong></div><div class="metric"><span>Card Machine</span><strong id="terminalState">Off</strong></div><div class="metric"><span>Scanner</span><strong id="scannerState">Ready</strong></div></div>
+  <div class="box"><h2>Admin PIN Settings</h2><div class="form-grid"><label class="field">Cashier PIN<input id="cashierPinSet" type="password" inputmode="numeric"></label><label class="field">Admin PIN<input id="adminPinSet" type="password" inputmode="numeric"></label></div><button id="savePins" class="primary" type="button">Save PINs</button><p id="pinNotice" class="notice"></p></div>
+  <div class="box" style="margin-top:14px"><h2>Hardware Connections</h2>
+    <div class="device"><div><b>Built-in Serial Thermal Printer + Cash Drawer</b><p class="muted">Prints 57mm receipts directly (no print dialog, exactly one copy) and opens the cash drawer automatically when a payment is completed. Use Chrome or Edge. Click Connect once and pick the printer's COM / USB-serial port; it reconnects automatically after that.</p>
+      <div class="form-grid">
+        <label class="field">Baud rate<select id="printerBaud"><option value="9600">9600</option><option value="19200">19200</option><option value="38400">38400</option><option value="57600">57600</option><option value="115200">115200</option></select></label>
+        <label class="field">Flow control<select id="flowControl"><option value="none">None</option><option value="hardware">Hardware (RTS/CTS)</option></select></label>
+        <label class="field">Paper width<select id="printerCols"><option value="32">57/58mm (32 chars)</option><option value="42">57/58mm small font (42 chars)</option><option value="48">80mm (48 chars)</option></select></label>
+        <label class="field">Drawer connector<select id="drawerPin"><option value="0">Pin 2 (most drawers)</option><option value="1">Pin 5</option></select></label>
+        <label class="field">Open drawer on<select id="drawerOn"><option value="all">Every completed payment</option><option value="cash">Cash payments only</option></select></label>
+      </div>
+      <label class="check"><input type="checkbox" id="autoPrint"> Print receipt automatically when a sale is completed</label>
+      <label class="check"><input type="checkbox" id="autoCut"> Cut paper after receipt (if printer has a cutter)</label>
+      </div>
+      <div class="btns"><button class="primary" data-device="printer" type="button">Connect serial printer</button><button class="ghost" id="testPrint" type="button">Test print</button><button class="ghost" id="testDrawer" type="button">Test drawer</button></div>
+    </div>
+    <div class="device"><div><b>Credit/Debit Card Machine</b><p class="muted">Enable when the card terminal is in use. Card approval codes are recorded on each receipt.</p></div><div class="btns"><button class="primary" data-device="terminal" type="button">Connect</button></div></div>
+    <div class="device"><div><b>Barcode Scanner</b><p class="muted">USB / keyboard-mode scanners work automatically on the Register screen (no setup needed).</p></div></div>
+  </div>
+</section>
+</main>
+</div>
+
+<dialog id="payModal" class="modal"><form id="payForm" class="modal-card"><div class="head"><h2 id="payTitle">Payment</h2><button type="button" id="payClose" class="ghost">Close</button></div><div id="payBody"></div><button id="complete" type="submit" class="primary" style="width:100%;margin-top:12px">Complete sale</button></form></dialog>
+<dialog id="receiptModal" class="modal"><div class="modal-card"><div class="head"><h2>Receipt</h2><button type="button" class="ghost" id="receiptClose">Close</button></div><p id="printStatus" class="notice" style="margin:0"></p><div id="receipt"></div><button id="reprint" type="button" class="ghost" style="width:100%;margin-top:10px">Reprint receipt</button></div></dialog>
+<div id="printArea"></div>
+<div id="toast"></div>
+
 <script>
-const mark='<div class="lounge-mark"><div class="lounge-top">THE</div><div class="lounge-main">LOUNGE</div></div>';const fmt=n=>'Rs. '+(Number(n)||0).toLocaleString('en-PK',{minimumFractionDigits:2,maximumFractionDigits:2});const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];let serialPrinterPort=null;let role='cashier',user=null,view='register',payMethod='Cash',cat='All';const customerMode=new URLSearchParams(location.search).get('display')==='customer';const customerChannel='BroadcastChannel'in window?new BroadcastChannel('theloungepos-customer-display'):null;function customerSnapshot(){return{items:state.cart.map(i=>{let p=state.products.find(x=>x.id==i.id);return p?{name:p.name,price:p.price,qty:i.qty}:null}).filter(Boolean),totals:totals()}}function paintCustomer(data){document.body.classList.add('customer-display');document.querySelector('.shell').hidden=true;document.querySelector('#customerScreen').hidden=false;const items=data.items||[],t=data.totals||{total:0};document.querySelector('#customerItems').innerHTML=items.length?items.map(i=>'<div class="customer-line"><span><b>'+i.name+'</b><small>'+i.qty+' x '+fmt(i.price)+'</small></span><strong>'+fmt(i.price*i.qty)+'</strong></div>').join(''):'<div class="customer-empty">No items scanned yet</div>';document.querySelector('#customerSummary').innerHTML='<div class="customer-total"><span>Total</span><strong>'+fmt(t.total)+'</strong></div>'}let state=JSON.parse(localStorage.theloungepos||'null')||{settings:{cashierPin:'1234',adminPin:'9999'},hardware:{terminal:false,printer:false,scanner:false},cart:[],sales:[],pos:[],products:[['c1','Espresso','COF-1001','9201001000017','Coffee',350,80,''],['c2','Cappuccino','COF-1002','9201001000024','Coffee',520,70,''],['c3','Cafe Latte','COF-1003','9201001000031','Coffee',540,65,''],['c4','Iced Americano','CLD-2101','9201001000048','Cold Drinks',480,55,''],['c5','Caramel Frappe','CLD-2201','9201001000055','Cold Drinks',750,35,''],['c6','Club Sandwich','FOD-3001','9201001000062','Food',950,30,''],['c7','Chicken Panini','FOD-3002','9201001000079','Food',875,26,''],['c8','Chocolate Brownie','DES-4101','9201001000086','Desserts',425,22,''],['c9','Cheesecake Slice','DES-4201','9201001000093','Desserts',695,18,''],['c10','Mineral Water','CLD-2001','9201001000109','Cold Drinks',150,90,'']].map(p=>({id:p[0],name:p[1],sku:p[2],barcode:p[3],cat:p[4],price:p[5],stock:p[6],expiry:p[7]||''}))};state.settings=state.settings||{cashierPin:'1234',adminPin:'9999'};state.products.forEach(p=>p.expiry=p.expiry||'');function save(){localStorage.theloungepos=JSON.stringify(state)}function nav(){let tabs=['register','inventory','history','purchase','admin'];$('#nav').innerHTML=tabs.map(t=>`<button class="${view==t?'active':''}" data-view="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')+'<button id="customerDisplay">Customer Display</button>';$('#customerDisplay').onclick=()=>{let url=new URL(location.href);url.searchParams.set('display','customer');window.open(url.toString(),'thelounge-customer-display')};$$('[data-view]').forEach(b=>b.onclick=()=>{if(user!=='admin'&&b.dataset.view!=='register')return alert('Admin login required.');view=b.dataset.view;render()})}function render(){nav();$$('.view').forEach(v=>v.classList.toggle('active',v.id==view));$('#lock').classList.toggle('unlocked',!!user);let q=$('#search').value.toLowerCase(),cats=['All',...new Set(state.products.map(p=>p.cat))];$('#cats').innerHTML=cats.map(c=>`<button class="${cat==c?'active':''}" data-cat="${c}">${c}</button>`).join('');$$('[data-cat]').forEach(b=>b.onclick=()=>{cat=b.dataset.cat;render()});let ps=state.products.filter(p=>(cat=='All'||p.cat==cat)&&[p.name,p.sku,p.barcode].join(' ').toLowerCase().includes(q));$('#count').textContent=ps.length+' items available';$('#products').innerHTML=ps.map(p=>`<button class="product" data-add="${p.id}"><b>${p.name}</b><small>${p.sku}<br>${p.barcode}</small><div class="price">${fmt(p.price)}</div><small>${p.stock} in stock</small></button>`).join('');$$('[data-add]').forEach(b=>b.onclick=()=>add(b.dataset.add));renderCart();renderInv();renderSales();renderPo();renderAdmin()}function add(id){let p=state.products.find(x=>x.id==id);if(!p||p.stock<1)return alert('Out of stock');let c=state.cart.find(x=>x.id==id);c?c.qty++:state.cart.push({id,qty:1});save();render()}function renderCart(){let lines=state.cart.map(i=>({...state.products.find(p=>p.id==i.id),qty:i.qty}));$('#cartCount').textContent=lines.length?lines.reduce((a,b)=>a+b.qty,0)+' items':'No items';$('#cart').innerHTML=lines.map(i=>`<div class="item"><div><b>${i.name}</b><br><small>${i.barcode}</small><br>${fmt(i.price*i.qty)}</div><div class="qty"><button onclick="qty('${i.id}',-1)">-</button><b>${i.qty}</b><button onclick="qty('${i.id}',1)">+</button></div></div>`).join('')||'<p class="muted">No items on invoice.</p>';let t=totals();$('#totals').innerHTML=`<div class="row"><span>Subtotal</span><b>${fmt(t.sub)}</b></div><div class="row"><span>Discount</span><b>-${fmt(t.disc)}</b></div><div class="row"><span>Tax</span><b>${fmt(t.tax)}</b></div><div class="row total"><span>Total</span><span>${fmt(t.total)}</span></div>`;$('#scanHint').textContent='Scan a saved product barcode at any time.';if(customerChannel)customerChannel.postMessage(customerSnapshot())}function qty(id,d){let c=state.cart.find(x=>x.id==id);if(!c)return;c.qty+=d;if(c.qty<1)state.cart=state.cart.filter(x=>x.id!=id);save();render()}function totals(){let sub=state.cart.reduce((a,i)=>a+state.products.find(p=>p.id==i.id).price*i.qty,0),disc=sub*(+$('#disc').value||0)/100,tax=(sub-disc)*(+$('#tax').value||0)/100;return{sub,disc,tax,total:sub-disc+tax}}function openPay(m){if(!state.cart.length)return alert('Cart is empty');if(m=='Card'&&!state.hardware.terminal)return alert('Connect card machine in Admin first.');payMethod=m;let t=totals();$('#payTitle').textContent=m+' Payment';$('#payBody').innerHTML=m=='Cash'?`<label class="field">Cash received<input id="cashIn" type="number" value="${Math.ceil(t.total)}"></label><p>Change due: <b id="chg">${fmt(Math.ceil(t.total)-t.total)}</b></p>`:`<p>Card machine ready. Swipe or insert card.</p><label class="field">Approval code<input id="auth" value="APP-${Date.now().toString().slice(-6)}"></label>`;payModal.showModal();setTimeout(()=>$('#cashIn')&&($('#cashIn').oninput=()=>$('#chg').textContent=fmt(+$('#cashIn').value-t.total)),0)}function completeSale(e){e.preventDefault();let t=totals();if(payMethod=='Cash'&&+$('#cashIn').value<t.total)return alert('Cash received is less than total.');let items=state.cart.map(i=>{let p=state.products.find(x=>x.id==i.id);p.stock-=i.qty;return{name:p.name,sku:p.sku,barcode:p.barcode,price:p.price,qty:i.qty}}),sale={id:'LOUNGE-'+String(state.sales.length+1).padStart(4,'0'),date:new Date().toISOString(),items,totals:t,pay:payMethod};state.sales.push(sale);state.cart=[];save();payModal.close();receipt(sale);render()}async function connectSerialPrinter(){if(serialPrinterPort){serialPrinterPort=null;state.hardware.printer=false;save();render();return}if(!navigator.serial){alert('Serial printer access requires Chrome or Edge on this secure website.');return}try{const port=await navigator.serial.requestPort();state.settings.printerBaud=Number($('#printerBaud').value)||9600;state.settings.drawerPin=Number($('#drawerPin').value)||0;state.settings.serialPrinterInfo=port.getInfo();await port.open({baudRate:state.settings.printerBaud});await port.close();serialPrinterPort=port;state.hardware.printer=true;save();render();$('#printerState').textContent='Ready'}catch(e){if(e.name!=='NotFoundError')alert('Could not connect to the serial printer: '+e.message)}}async function sendDrawerPulse(){if(!serialPrinterPort){$('#printerState').textContent='Printer not connected';alert('Connect the serial printer in Admin before printing to open the cash drawer.');return false}try{await serialPrinterPort.open({baudRate:Number($('#printerBaud').value)||9600});const writer=serialPrinterPort.writable.getWriter();await writer.write(new Uint8Array([27,112,Number($('#drawerPin').value),25,250]));writer.releaseLock();await serialPrinterPort.close();$('#printerState').textContent='Drawer signal sent';return true}catch(e){$('#printerState').textContent='Drawer signal failed';console.error('Cash drawer pulse failed',e);alert('Could not send the drawer-open signal. Check the selected serial port, baud rate, and drawer connector pin.');return false}}let salePrintInProgress=false;async function printSaleReceipt(){if(salePrintInProgress)return;salePrintInProgress=true;const button=$('#receiptModal .primary');if(button)button.disabled=true;const clear=()=>{document.body.classList.remove('printing-sale');salePrintInProgress=false;if(button)button.disabled=false};document.body.classList.add('printing-sale');window.addEventListener('afterprint',clear,{once:true});await sendDrawerPulse();window.print();setTimeout(clear,1500)}function printPurchaseOrder(){const clear=()=>document.body.classList.remove('printing-po');document.body.classList.add('printing-po');window.addEventListener('afterprint',clear,{once:true});window.print();setTimeout(clear,1500)}function receipt(s){$('#receipt').innerHTML=`${mark}<h3>The Lounge</h3><p>DHA Phase 8 Broadway Lahore</p><p>${s.id}<br>${new Date(s.date).toLocaleString()}</p>${s.items.map(i=>`<div class="row"><span>${i.qty} x ${i.name}<br><small>${i.barcode}</small></span><span>${fmt(i.qty*i.price)}</span></div>`).join('')}<div class="row total"><span>Total</span><span>${fmt(s.totals.total)}</span></div><div class="row"><span>${s.pay}</span><span>Approved</span></div><p>Thank you for visiting The Lounge.</p>`;receiptModal.showModal()}function expirySoon(p){return p.stock<3}function expiryText(p){return p.expiry?new Date(p.expiry+'T00:00:00').toLocaleDateString():'Not set'}function renderInv(){$('#inv').innerHTML=state.products.map(p=>{let risk=expirySoon(p);return `<tr class="${risk?'expiry-risk':''}"><td>${p.name}</td><td>${p.sku}</td><td>${p.barcode}</td><td>${fmt(p.price)}</td><td>${p.stock}</td><td>${expiryText(p)}</td><td>${risk?'<span class="badge warn">Low stock</span>':'<span class="badge ok">OK</span>'}</td><td class="actions"><button class="ghost" onclick="restock('${p.id}')">+5</button><button class="danger" onclick="removeProduct('${p.id}')">Remove</button></td></tr>`}).join('')}function addManualProduct(){let name=$('#newName').value.trim();if(!name)return alert('Enter item name');let product={id:'c'+Date.now(),name,sku:$('#newSku').value.trim()||'SKU-'+Date.now().toString().slice(-5),barcode:$('#newBarcode').value.trim()||Date.now().toString(),cat:$('#newCat').value.trim()||'General',price:+$('#newPrice').value||0,stock:+$('#newStock').value||0,expiry:$('#newExpiry').value};state.products.push(product);['newName','newSku','newBarcode','newCat','newExpiry'].forEach(id=>$('#'+id).value='');$('#newPrice').value=0;$('#newStock').value=0;save();render()}function removeProduct(id){let p=state.products.find(x=>x.id==id);if(!p)return;if(!confirm('Remove '+p.name+' from inventory?'))return;state.products=state.products.filter(x=>x.id!=id);state.cart=state.cart.filter(x=>x.id!=id);save();render()}function restock(id){let p=state.products.find(x=>x.id==id);if(p){p.stock+=5;save();render()}}function saleSku(item){let p=state.products.find(x=>x.barcode==item.barcode||x.name==item.name);return item.sku||(p&&p.sku)||'N/A'}function salePrice(item){let p=state.products.find(x=>x.barcode==item.barcode||x.name==item.name);return item.price||(p&&p.price)||0}function renderSales(){let rev=state.sales.reduce((a,s)=>a+s.totals.total,0),sold=state.sales.reduce((a,s)=>a+s.items.reduce((x,i)=>x+i.qty,0),0),low=state.products.filter(p=>p.stock<3).length;$('#rev').textContent=$('#adminRev').textContent=fmt(rev);$('#salesCount').textContent=state.sales.length;$('#itemsSold').textContent=sold;$('#lowStock').textContent=low;$('#sales').innerHTML=state.sales.map(s=>`<tr><td>${s.id}</td><td>${new Date(s.date).toLocaleString()}</td><td><div style="display:grid;gap:6px">${s.items.map(i=>`<div><b>${i.qty} x ${i.name}</b><br><small>SKU: ${saleSku(i)}<br>Barcode: ${i.barcode||'N/A'}<br>Price: ${fmt(salePrice(i))}</small></div>`).join('')}</div></td><td>${s.pay}</td><td>${fmt(s.totals.total)}</td></tr>`).join('')}function renderPo(){let opts=state.products.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');if($('#poProduct').innerHTML!==opts)$('#poProduct').innerHTML=opts;$('#poLines').innerHTML=state.pos.map(x=>`<div class="row"><span>${x.qty} x ${x.name}</span><span>${fmt(x.qty*x.cost)}</span></div>`).join('')||'<p>No PO lines.</p>';$('#poTotal').textContent=fmt(state.pos.reduce((a,x)=>a+x.qty*x.cost,0))}function renderAdmin(){['printer','terminal','scanner'].forEach(d=>{$('#'+(d=='terminal'?'terminalState':d+'State')).textContent=state.hardware[d]?'On':'Off';let b=$(`[data-device="${d}"]`);if(b)b.textContent=state.hardware[d]?'Disconnect':'Connect'});$('#printerBaud').value=state.settings.printerBaud||9600;$('#drawerPin').value=String(state.settings.drawerPin??0);$('#printerState').textContent=serialPrinterPort?'Ready':'Off';let printerButton=$('[data-device="printer"]');if(printerButton)printerButton.textContent=serialPrinterPort?'Disconnect':'Connect serial printer';$('#testDrawer').disabled=!serialPrinterPort;$('#cashierPinSet').value=state.settings.cashierPin;$('#adminPinSet').value=state.settings.adminPin}function savePins(){let c=$('#cashierPinSet').value.trim(),a=$('#adminPinSet').value.trim();if(!c||!a)return alert('Both PINs are required.');state.settings.cashierPin=c;state.settings.adminPin=a;save();$('#pinNotice').textContent='PINs updated.';setTimeout(()=>$('#pinNotice').textContent='',2500)}$('#login').onsubmit=e=>{e.preventDefault();let expected=role=='admin'?state.settings.adminPin:state.settings.cashierPin;if($('#pin').value===expected){user=role;$('#pin').value='';render()}else alert('Invalid PIN')};$$('[data-role]').forEach(b=>b.onclick=()=>{role=b.dataset.role;$$('[data-role]').forEach(x=>x.classList.toggle('active',x==b));$('#pinLabel').textContent=role=='admin'?'Admin PIN':'Cashier PIN'});$('#logout').onclick=()=>{user=null;render()};$('#search').oninput=render;$('#disc').oninput=$('#tax').oninput=render;$('#clear').onclick=()=>{state.cart=[];save();render()};$('#cash').onclick=()=>openPay('Cash');$('#card').onclick=()=>openPay('Card');$('#payForm').onsubmit=completeSale;$('#scan').onsubmit=e=>{e.preventDefault();let code=$('#barcode').value.trim().replace(/\s/g,'');let p=state.products.find(x=>String(x.barcode||'').trim().replace(/\s/g,'')===code);if(p)add(p.id);else alert('Barcode not found. Check that this 13-digit barcode is saved on the product.');$('#barcode').value='';$('#barcode').focus()};$('#addProduct').onclick=addManualProduct;$('#savePins').onclick=savePins;$('#addPo').onclick=()=>{let p=state.products.find(x=>x.id==$('#poProduct').value);state.pos.push({name:p.name,qty:+$('#poQty').value||1,cost:+$('#poCost').value||p.price});save();render()};$('#savePo').onclick=()=>alert('Purchase order saved.');$('#printPo').onclick=printPurchaseOrder;$('#printerBaud').onchange=()=>{state.settings.printerBaud=Number($('#printerBaud').value)||9600;save()};$('#drawerPin').onchange=()=>{state.settings.drawerPin=Number($('#drawerPin').value)||0;save()};$('#testDrawer').onclick=sendDrawerPulse;let scanKeys='',scanLast=0;document.addEventListener('keydown',e=>{const now=Date.now();if(e.key>='0'&&e.key<='9'){if(now-scanLast>120)scanKeys='';scanKeys+=e.key;scanLast=now;return}if(e.key==='Enter'&&scanKeys.length>=8&&scanKeys.length<=14){const code=scanKeys;scanKeys='';scanLast=now;e.preventDefault();e.stopImmediatePropagation();const p=state.products.find(x=>String(x.barcode||'').trim()===code);if(p)add(p.id);else alert('Barcode not found. Add this barcode to the product in Inventory first.');$('#barcode').focus()}else if(now-scanLast>120)scanKeys=''},true);$$('[data-device]').filter(b=>b.dataset.device!=='printer').forEach(b=>b.onclick=()=>{let d=b.dataset.device;state.hardware[d]=!state.hardware[d];save();render()});$('[data-device="printer"]').onclick=connectSerialPrinter;setInterval(()=>$('#clock').textContent=new Date().toLocaleString(),1000);render();if(navigator.serial)navigator.serial.getPorts().then(ports=>{if(ports.length){const wanted=state.settings.serialPrinterInfo||{};serialPrinterPort=ports.find(port=>{const info=port.getInfo();return(!wanted.usbVendorId||info.usbVendorId===wanted.usbVendorId)&&(!wanted.usbProductId||info.usbProductId===wanted.usbProductId)})||ports[0];state.hardware.printer=true;save();renderAdmin()}}).catch(()=>{});if(customerMode){paintCustomer(customerSnapshot());if(customerChannel)customerChannel.onmessage=e=>paintCustomer(e.data)}
+'use strict';
+/* ---------------- helpers ---------------- */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const money=n=>(Number(n)||0).toLocaleString('en-PK',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt=n=>'Rs. '+money(n);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,Number(n)||0));
+const normCode=s=>String(s||'').trim().replace(/\s/g,'');
+let toastT;function toast(msg,kind=''){const t=$('#toast');t.textContent=msg;t.className='show '+kind;clearTimeout(toastT);toastT=setTimeout(()=>t.className='',2600)}
+let audioCtx;function beep(ok=true){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=ok?1650:320;g.gain.value=.07;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+(ok?.07:.25))}catch(e){}}
+
+/* ---------------- state ---------------- */
+const DEFAULT_SETTINGS={cashierPin:'1234',adminPin:'9999',printerBaud:9600,flowControl:'none',printerCols:32,drawerPin:0,drawerOn:'all',autoPrint:true,autoCut:true,taxPct:8.5,serialPrinterInfo:null};
+const SEED=[['c1','Espresso','COF-1001','9201001000017','Coffee',350,80],['c2','Cappuccino','COF-1002','9201001000024','Coffee',520,70],['c3','Cafe Latte','COF-1003','9201001000031','Coffee',540,65],['c4','Iced Americano','CLD-2101','9201001000048','Cold Drinks',480,55],['c5','Caramel Frappe','CLD-2201','9201001000055','Cold Drinks',750,35],['c6','Club Sandwich','FOD-3001','9201001000062','Food',950,30],['c7','Chicken Panini','FOD-3002','9201001000079','Food',875,26],['c8','Chocolate Brownie','DES-4101','9201001000086','Desserts',425,22],['c9','Cheesecake Slice','DES-4201','9201001000093','Desserts',695,18],['c10','Mineral Water','CLD-2001','9201001000109','Cold Drinks',150,90]].map(p=>({id:p[0],name:p[1],sku:p[2],barcode:p[3],cat:p[4],price:p[5],stock:p[6],expiry:''}));
+function loadState(){let s=null;try{s=JSON.parse(localStorage.theloungepos||'null')}catch(e){}s=s||{};
+  s.settings={...DEFAULT_SETTINGS,...(s.settings||{})};s.hardware={terminal:false,...(s.hardware||{})};
+  s.products=Array.isArray(s.products)?s.products:SEED.map(p=>({...p}));s.products.forEach(p=>{p.expiry=p.expiry||'';p.price=Number(p.price)||0;p.stock=Math.trunc(Number(p.stock)||0)});
+  s.cart=(s.cart||[]).filter(i=>s.products.some(p=>p.id==i.id)&&i.qty>0);s.sales=s.sales||[];s.pos=s.pos||[];s.poHistory=s.poHistory||[];
+  s.cartDisc=clamp(s.cartDisc,0,100);s.saleSeq=Math.max(Number(s.saleSeq)||0,s.sales.length);s.poSeq=Number(s.poSeq)||s.poHistory.length;return s}
+let state=loadState();
+function save(){localStorage.theloungepos=JSON.stringify(state)}
+let role='cashier',user=null,view='register',payMethod='Cash',cat='All',editingId=null,lastSale=null;
+const customerMode=new URLSearchParams(location.search).get('display')==='customer';
+const channel='BroadcastChannel'in window?new BroadcastChannel('theloungepos-customer-display'):null;
+
+function totals(st=state){const sub=st.cart.reduce((a,i)=>{const p=st.products.find(x=>x.id==i.id);return a+(p?p.price*i.qty:0)},0);const discPct=clamp(st.cartDisc,0,100),taxPct=clamp(st.settings.taxPct,0,100);const disc=sub*discPct/100,tax=(sub-disc)*taxPct/100;const r=x=>Math.round(x*100)/100;return{sub:r(sub),disc:r(disc),tax:r(tax),total:r(sub-disc+tax),discPct,taxPct}}
+function snapshot(st=state){return{type:'cart',items:st.cart.map(i=>{const p=st.products.find(x=>x.id==i.id);return p?{id:p.id,name:p.name,price:p.price,qty:i.qty}:null}).filter(Boolean),total:totals(st).total}}
+function broadcast(){if(channel)channel.postMessage(snapshot())}
+
+/* ================= CUSTOMER DISPLAY ================= */
+const ACCENTS=['#00b4ff','#ff3d9a','#8a63ff','#ffb000','#12c98a','#ff6a3d'];
+const cdEls=new Map();let cdShown=0,cdRaf=0,cdLastTotal=null;
+function paintCustomer(data){
+  const box=$('#customerItems'),items=(data&&data.items)||[],total=Number(data&&data.total)||0;let latest=null;
+  const ids=new Set(items.map(i=>i.id));
+  for(const [id,el] of cdEls){if(!ids.has(id)){cdEls.delete(id);el.classList.remove('enter','latest');el.classList.add('leave');setTimeout(()=>el.remove(),360)}}
+  let emptyEl=box.querySelector('.cd-empty');
+  if(!items.length){if(!emptyEl){emptyEl=document.createElement('div');emptyEl.className='cd-empty';emptyEl.innerHTML='<div class="cd-ring"></div><p>Welcome to The Lounge</p>';box.appendChild(emptyEl)}}
+  else if(emptyEl)emptyEl.remove();
+  items.forEach((it,idx)=>{let el=cdEls.get(it.id);
+    if(!el){el=document.createElement('div');el.className='cd-line enter';el.style.setProperty('--acc',ACCENTS[cdEls.size%ACCENTS.length]);el.innerHTML='<span class="cd-qty"></span><span class="cd-name"><b></b><small></small></span><span class="cd-amt"></span>';el.dataset.qty='0';cdEls.set(it.id,el);box.appendChild(el);latest=el}
+    const q=el.querySelector('.cd-qty');
+    if(Number(el.dataset.qty)!==it.qty){if(el.dataset.qty!=='0'){q.classList.remove('bump');void q.offsetWidth;q.classList.add('bump');if(it.qty>Number(el.dataset.qty))latest=el}el.dataset.qty=it.qty}
+    q.textContent=it.qty+'×';el.querySelector('b').textContent=it.name;el.querySelector('small').textContent=fmt(it.price)+' each';el.querySelector('.cd-amt').textContent=fmt(it.price*it.qty)});
+  if(latest){cdEls.forEach(e=>e.classList.remove('latest'));latest.classList.add('latest');setTimeout(()=>latest.scrollIntoView({behavior:'smooth',block:'nearest'}),40)}
+  const n=items.reduce((a,i)=>a+i.qty,0);$('#cdCount').textContent=n?n+(n===1?' item':' items'):'Ready';
+  if(cdLastTotal!==total){const tb=$('#cdTotalBox');tb.classList.remove('flash');void tb.offsetWidth;if(cdLastTotal!==null)tb.classList.add('flash');cdLastTotal=total;animateTotal(total)}
+}
+function animateTotal(to){cancelAnimationFrame(cdRaf);const from=cdShown,t0=performance.now(),d=550;const step=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);cdShown=from+(to-from)*e;$('#cdTotal').textContent=fmt(cdShown);if(k<1)cdRaf=requestAnimationFrame(step);else cdShown=to};cdRaf=requestAnimationFrame(step)}
+function startCustomerDisplay(){
+  document.body.classList.add('customer-display');$('#customerScreen').hidden=false;
+  paintCustomer(snapshot(state));
+  if(channel){channel.onmessage=e=>{if(e.data&&e.data.type==='cart')paintCustomer(e.data)};channel.postMessage({type:'hello'})}
+  window.addEventListener('storage',e=>{if(e.key==='theloungepos'){state=loadState();paintCustomer(snapshot(state))}});
+  document.addEventListener('click',()=>{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})});
+}
+
+/* ================= SERIAL THERMAL PRINTER (ESC/POS) ================= */
+let serialPort=null,printerStatus='Not connected',serialQueue=Promise.resolve(),printBusy=false;
+const hasSerial=()=>'serial'in navigator;
+async function ensureOpen(){const p=serialPort;if(!p)throw new Error('Printer not connected');if(p.writable)return p;
+  const opts={baudRate:Number(state.settings.printerBaud)||9600,dataBits:8,stopBits:1,parity:'none',bufferSize:4096,flowControl:state.settings.flowControl==='hardware'?'hardware':'none'};
+  try{await p.open(opts)}catch(e){if(e.name==='InvalidStateError'){try{await p.close()}catch(_){}await p.open(opts)}else throw e}return p}
+async function closePort(){try{if(serialPort&&serialPort.writable)await serialPort.close()}catch(e){}}
+function serialWrite(bytes){const job=serialQueue.then(async()=>{const p=await ensureOpen();const w=p.writable.getWriter();try{for(let i=0;i<bytes.length;i+=512){await w.ready;await w.write(bytes.slice(i,i+512))}await w.ready}finally{w.releaseLock()}});serialQueue=job.catch(()=>{});return job}
+function setPrinterStatus(s){printerStatus=s;if(!customerMode)renderPrinterBits()}
+
+function asciiText(s){return String(s??'').normalize('NFKD').replace(/[  -​ ]/g,' ').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/[^\x20-\x7E\n]/g,'')}
+class EscPos{constructor(){this.b=[]}raw(...a){this.b.push(...a);return this}text(s){for(const ch of asciiText(s))this.b.push(ch.charCodeAt(0));return this}line(s=''){return this.text(s).raw(10)}
+  init(){return this.raw(27,64,27,116,0)}align(n){return this.raw(27,97,n)}bold(on){return this.raw(27,69,on?1:0)}size(w,h){return this.raw(29,33,((w-1)<<4)|(h-1))}font(n){return this.raw(27,77,n)}
+  drawer(pin){return this.raw(27,112,pin?1:0,25,250)}feed(n){return this.raw(27,100,n)}cut(){return this.raw(29,86,66,0)}bytes(){return new Uint8Array(this.b)}}
+function wrap(s,w){s=asciiText(s);const out=[];let cur='';for(const word of s.split(/\s+/)){if(!word)continue;if((cur+' '+word).trim().length<=w)cur=(cur+' '+word).trim();else{if(cur)out.push(cur);let x=word;while(x.length>w){out.push(x.slice(0,w));x=x.slice(w)}cur=x}}if(cur)out.push(cur);return out.length?out:['']}
+function lr(l,r,w){l=asciiText(l);r=asciiText(r);if(l.length+r.length+1<=w)return l+' '.repeat(w-l.length-r.length)+r;const lines=wrap(l,w);const last=lines[lines.length-1];if(last.length+r.length+1<=w){lines[lines.length-1]=last+' '.repeat(w-last.length-r.length)+r}else lines.push(' '.repeat(Math.max(0,w-r.length))+r);return lines.join('\n')}
+function receiptLines(sale,W){ // shared plain-text model for ESC/POS
+  const L=[];const d=new Date(sale.date);const t=sale.totals;
+  L.push(['hr']);L.push(['t',lr('Invoice',sale.id,W)]);L.push(['t',lr('Date',d.toLocaleDateString('en-GB')+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),W)]);
+  if(sale.cashier)L.push(['t',lr('Cashier',sale.cashier[0].toUpperCase()+sale.cashier.slice(1),W)]);L.push(['hr']);
+  sale.items.forEach(i=>{wrap(i.name,W).forEach(x=>L.push(['t',x]));L.push(['t',lr('  '+i.qty+' x '+money(i.price),money(i.qty*i.price),W)])});
+  L.push(['hr']);L.push(['t',lr('Subtotal',money(t.sub),W)]);if(t.disc>0)L.push(['t',lr('Discount'+(t.discPct!=null?' ('+t.discPct+'%)':''),'-'+money(t.disc),W)]);
+  if(t.tax>0)L.push(['t',lr('Tax'+(t.taxPct!=null?' ('+t.taxPct+'%)':''),money(t.tax),W)]);
+  L.push(['total',t.total]);
+  if(sale.pay==='Cash'){if(sale.cashIn!=null){L.push(['t',lr('Cash received',money(sale.cashIn),W)]);L.push(['t',lr('Change',money(sale.change),W)])}else L.push(['t',lr('Paid','Cash',W)])}
+  else{L.push(['t',lr('Paid','Card',W)]);if(sale.auth)L.push(['t',lr('Approval',sale.auth,W)])}
+  L.push(['hr']);return L}
+function buildReceiptBytes(sale,{reprint=false,openDrawer=false}={}){
+  const W=Number(state.settings.printerCols)||32,e=new EscPos().init();
+  if(openDrawer)e.drawer(Number(state.settings.drawerPin)||0);
+  if(W===42)e.font(1);
+  e.align(1).bold(true).size(2,2).line('THE LOUNGE').size(1,1).bold(false).line('DHA Phase 8 Broadway Lahore');
+  if(reprint)e.bold(true).line('** REPRINT **').bold(false);
+  e.align(0);
+  for(const [k,v] of receiptLines(sale,W)){if(k==='hr')e.line('-'.repeat(W));else if(k==='t')e.line(v);
+    else if(k==='total'){const half=Math.floor(W/2),lbl='TOTAL',amt=money(v);e.bold(true);if(lbl.length+amt.length+1<=half)e.size(2,2).line(lr(lbl,amt,half)).size(1,1);else e.size(1,2).line(lr(lbl,'Rs. '+amt,W)).size(1,1);e.bold(false)}}
+  e.align(1).line('Thank you for visiting').line('The Lounge').align(0);
+  e.feed(4);if(state.settings.autoCut)e.cut();return e.bytes()}
+function buildTestBytes(openDrawer=false){const W=Number(state.settings.printerCols)||32,e=new EscPos().init();if(openDrawer)e.drawer(Number(state.settings.drawerPin)||0);if(W===42)e.font(1);
+  e.align(1).bold(true).size(2,2).line('THE LOUNGE').size(1,1).bold(false).line('Printer test OK').line(new Date().toLocaleString('en-GB')).align(0).line('-'.repeat(W)).line('1234567890'.repeat(5).slice(0,W)).line(lr('Left','Right',W)).line('-'.repeat(W)).feed(4);if(state.settings.autoCut)e.cut();return e.bytes()}
+
+function drawerWanted(sale){return state.settings.drawerOn==='cash'?sale.pay==='Cash':true}
+
+/* Completes the payment hardware step: opens drawer + prints ONE receipt in a single serial job. */
+async function finishSaleHardware(sale){
+  const openDrawer=drawerWanted(sale);const doPrint=state.settings.autoPrint;
+  if(!serialPort){$('#printStatus').textContent=doPrint?'Printer not connected – showing receipt on screen. Connect the printer in Admin.':'';
+    if(openDrawer)toast('Cash drawer not opened: printer/drawer not connected (Admin > Hardware).','err');return}
+  if(!doPrint&&!openDrawer)return;
+  printBusy=true;updateReprintBtn();$('#printStatus').textContent=doPrint?'Printing receipt…':'Opening drawer…';
+  try{
+    const bytes=doPrint?buildReceiptBytes(sale,{openDrawer}):new EscPos().init().drawer(Number(state.settings.drawerPin)||0).bytes();
+    await serialWrite(bytes);
+    if(doPrint){sale.printed=(sale.printed||0)+1;save()}
+    $('#printStatus').textContent=(doPrint?'Receipt printed':'')+(openDrawer?(doPrint?' · ':'')+'Drawer opened':'');setPrinterStatus('Ready');
+  }catch(err){console.error(err);setPrinterStatus('Error');$('#printStatus').textContent='Printer error: '+err.message+'. Check cable, baud rate, then use Reprint.';toast('Printer error – receipt not printed','err')}
+  finally{printBusy=false;updateReprintBtn()}
+}
+async function reprintSale(sale){
+  if(printBusy)return;if(!confirm('Print another copy of receipt '+sale.id+'?'))return;
+  printBusy=true;updateReprintBtn();
+  try{if(serialPort){await serialWrite(buildReceiptBytes(sale,{reprint:true}));toast('Reprinted '+sale.id,'ok')}else{await browserPrintReceipt(sale,true)}sale.printed=(sale.printed||0)+1;save()}
+  catch(e){toast('Printer error: '+e.message,'err')}finally{printBusy=false;updateReprintBtn()}}
+function updateReprintBtn(){const b=$('#reprint');if(b)b.disabled=printBusy}
+
+/* Browser fallback (only when the serial printer is not connected): one job, 57mm page sized to content */
+function browserPrintReceipt(sale,reprint){return new Promise(res=>{
+  const area=$('#printArea');area.innerHTML=receiptHTML(sale,reprint);document.body.classList.add('printing');
+  const el=area.firstElementChild;area.style.display='block';const hmm=Math.ceil(el.getBoundingClientRect().height*25.4/96)+6;area.style.display='';
+  const st=document.createElement('style');st.id='pageSize';st.textContent='@page{size:57mm '+hmm+'mm;margin:0}';document.head.appendChild(st);
+  let done=false;const clean=()=>{if(done)return;done=true;document.body.classList.remove('printing');st.remove();area.innerHTML='';res()};
+  window.addEventListener('afterprint',clean,{once:true});window.print();setTimeout(clean,1500)})}
+function receiptHTML(sale,reprint=false){const d=new Date(sale.date),t=sale.totals;
+  return `<div class="receipt57"><div class="brand57">THE LOUNGE</div><div class="c">DHA Phase 8 Broadway Lahore</div>${reprint?'<div class="c"><b>** REPRINT **</b></div>':''}<div class="hr"></div>
+  <div class="r"><span>Invoice</span><span>${esc(sale.id)}</span></div><div class="r"><span>Date</span><span>${d.toLocaleDateString('en-GB')} ${d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</span></div>${sale.cashier?`<div class="r"><span>Cashier</span><span>${esc(sale.cashier[0].toUpperCase()+sale.cashier.slice(1))}</span></div>`:''}<div class="hr"></div>
+  ${sale.items.map(i=>`<div>${esc(i.name)}</div><div class="r"><span>&nbsp;&nbsp;${i.qty} x ${money(i.price)}</span><span>${money(i.qty*i.price)}</span></div>`).join('')}
+  <div class="hr"></div><div class="r"><span>Subtotal</span><span>${money(t.sub)}</span></div>${t.disc>0?`<div class="r"><span>Discount${t.discPct!=null?' ('+t.discPct+'%)':''}</span><span>-${money(t.disc)}</span></div>`:''}${t.tax>0?`<div class="r"><span>Tax${t.taxPct!=null?' ('+t.taxPct+'%)':''}</span><span>${money(t.tax)}</span></div>`:''}
+  <div class="r big"><span>TOTAL</span><span>${fmt(t.total)}</span></div>
+  ${sale.pay==='Cash'?(sale.cashIn!=null?`<div class="r"><span>Cash received</span><span>${money(sale.cashIn)}</span></div><div class="r"><span>Change</span><span>${money(sale.change)}</span></div>`:'<div class="r"><span>Paid</span><span>Cash</span></div>'):`<div class="r"><span>Paid</span><span>Card</span></div>${sale.auth?`<div class="r"><span>Approval</span><span>${esc(sale.auth)}</span></div>`:''}`}
+  <div class="hr"></div><div class="c">Thank you for visiting<br>The Lounge</div></div>`}
+
+async function connectSerialPrinter(){
+  if(serialPort){await closePort();serialPort=null;state.settings.serialPrinterInfo=null;save();setPrinterStatus('Not connected');return}
+  if(!hasSerial())return alert('Serial printing needs Google Chrome or Microsoft Edge, opened over https (e.g. GitHub Pages).');
+  try{const port=await navigator.serial.requestPort();await closePort();serialPort=port;state.settings.serialPrinterInfo=port.getInfo();save();await ensureOpen();setPrinterStatus('Ready');toast('Printer connected','ok')}
+  catch(e){if(e.name==='NotFoundError')return;serialPort=null;setPrinterStatus('Not connected');alert('Could not open the serial printer: '+e.message+'\nClose any other program using this COM port and check the baud rate.')}}
+async function autoReconnectPrinter(){if(!hasSerial())return;try{const ports=await navigator.serial.getPorts();if(!ports.length)return;const want=state.settings.serialPrinterInfo||{};
+  serialPort=ports.find(p=>{const i=p.getInfo();return want.usbVendorId?(i.usbVendorId===want.usbVendorId&&(!want.usbProductId||i.usbProductId===want.usbProductId)):true})||ports[0];
+  try{await ensureOpen();setPrinterStatus('Ready')}catch(e){setPrinterStatus('Found – click Connect')}}catch(e){}}
+if(hasSerial()&&!customerMode){navigator.serial.addEventListener('disconnect',e=>{if(e.target===serialPort){setPrinterStatus('Disconnected');toast('Receipt printer disconnected','err')}});
+  navigator.serial.addEventListener('connect',e=>{if(!serialPort||e.target===serialPort){serialPort=e.target;ensureOpen().then(()=>setPrinterStatus('Ready')).catch(()=>{})}})}
+
+/* ================= REGISTER ================= */
+function nav(){const tabs=['register','inventory','history','purchase','admin'];
+  $('#nav').innerHTML=tabs.map(t=>`<button type="button" class="${view==t?'active':''}" data-view="${t}">${t==='purchase'?'Purchase Orders':t[0].toUpperCase()+t.slice(1)}</button>`).join('')+'<button type="button" id="customerDisplay">Customer Display ↗</button>';
+  $('#customerDisplay').onclick=()=>{const url=new URL(location.href);url.searchParams.set('display','customer');window.open(url.toString(),'thelounge-customer-display','popup')};
+  $$('[data-view]').forEach(b=>b.onclick=()=>{if(!user)return toast('Please log in first','err');if(user!=='admin'&&b.dataset.view!=='register')return toast('Admin login required','err');view=b.dataset.view;render()})}
+function isExpired(p){return p.expiry&&new Date(p.expiry+'T23:59:59')<new Date()}
+function expiringSoon(p){if(!p.expiry||isExpired(p))return false;return(new Date(p.expiry+'T23:59:59')-new Date())/864e5<=30}
+function render(){
+  nav();$$('.view').forEach(v=>v.classList.toggle('active',v.id==view));$('#lock').classList.toggle('unlocked',!!user);
+  $('#who').textContent=user?('Logged in: '+(user==='admin'?'Admin':'Cashier')):'Locked';
+  const q=$('#search').value.toLowerCase().trim(),cats=['All',...new Set(state.products.map(p=>p.cat))];if(!cats.includes(cat))cat='All';
+  $('#cats').innerHTML=cats.map(c=>`<button type="button" class="${cat==c?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+  $$('[data-cat]').forEach(b=>b.onclick=()=>{cat=b.dataset.cat;render()});
+  const ps=state.products.filter(p=>(cat=='All'||p.cat==cat)&&[p.name,p.sku,p.barcode].join(' ').toLowerCase().includes(q));
+  $('#count').textContent=ps.length+' items available';
+  $('#products').innerHTML=ps.map(p=>`<button type="button" class="product" data-add="${esc(p.id)}" ${p.stock<1||isExpired(p)?'disabled':''}><b>${esc(p.name)}</b><small>${esc(p.sku)}<br>${esc(p.barcode)}</small><div class="price">${fmt(p.price)}</div><small>${isExpired(p)?'Expired':p.stock<1?'Out of stock':p.stock+' in stock'}</small></button>`).join('')||'<p class="muted">No matching items.</p>';
+  $$('[data-add]').forEach(b=>b.onclick=()=>add(b.dataset.add));
+  $('#catList').innerHTML=[...new Set(state.products.map(p=>p.cat))].map(c=>`<option value="${esc(c)}">`).join('');
+  renderCart();renderInv();renderSales();renderPo();renderAdmin()}
+function add(id){const p=state.products.find(x=>x.id==id);if(!p)return false;
+  if(isExpired(p)){beep(false);toast(p.name+' is expired and cannot be sold','err');return false}
+  const c=state.cart.find(x=>x.id==id),inCart=c?c.qty:0;
+  if(p.stock-inCart<1){beep(false);toast(p.stock<1?p.name+' is out of stock':'Only '+p.stock+' '+p.name+' in stock','err');return false}
+  c?c.qty++:state.cart.push({id,qty:1});save();render();return true}
+function setQty(id,d){const c=state.cart.find(x=>x.id==id);if(!c)return;const p=state.products.find(x=>x.id==id);
+  if(d>0&&p&&c.qty+d>p.stock)return toast('Only '+p.stock+' in stock','err');c.qty+=d;if(c.qty<1)state.cart=state.cart.filter(x=>x.id!=id);save();render()}
+function removeLine(id){state.cart=state.cart.filter(x=>x.id!=id);save();render()}
+function renderCart(){const lines=state.cart.map(i=>({...state.products.find(p=>p.id==i.id),qty:i.qty}));
+  $('#cartCount').textContent=lines.length?lines.reduce((a,b)=>a+b.qty,0)+' items':'No items';
+  $('#cart').innerHTML=lines.map(i=>`<div class="item"><div><b>${esc(i.name)}</b><br><small class="muted">${esc(i.barcode)}</small><br>${fmt(i.price*i.qty)}</div><div class="qty"><button type="button" onclick="setQty('${esc(i.id)}',-1)">−</button><b>${i.qty}</b><button type="button" onclick="setQty('${esc(i.id)}',1)">+</button><button type="button" class="x" title="Remove" onclick="removeLine('${esc(i.id)}')">×</button></div></div>`).join('')||'<p class="muted">No items on invoice.</p>';
+  const t=totals();if(document.activeElement!==$('#disc'))$('#disc').value=state.cartDisc;if(document.activeElement!==$('#tax'))$('#tax').value=state.settings.taxPct;
+  $('#totals').innerHTML=`<div class="row"><span>Subtotal</span><b>${fmt(t.sub)}</b></div><div class="row"><span>Discount</span><b>-${fmt(t.disc)}</b></div><div class="row"><span>Tax</span><b>${fmt(t.tax)}</b></div><div class="row total"><span>Total</span><span>${fmt(t.total)}</span></div>`;
+  $('#cash').disabled=$('#card').disabled=!lines.length;broadcast()}
+
+/* ---------- payment ---------- */
+function openPay(m){if(!state.cart.length)return toast('Cart is empty','err');if(m=='Card'&&!state.hardware.terminal)return toast('Enable the card machine in Admin first','err');
+  payMethod=m;const t=totals();$('#payTitle').textContent=m+' Payment · '+fmt(t.total);
+  $('#payBody').innerHTML=m=='Cash'?`<label class="field">Cash received<input id="cashIn" type="number" min="0" step="1" value="${Math.ceil(t.total)}"></label><div class="actions" id="quickCash"></div><p>Change due: <b id="chg">${fmt(Math.ceil(t.total)-t.total)}</b></p>`
+    :`<p>Card machine ready. Swipe, tap or insert card, then enter the approval code.</p><label class="field">Approval code<input id="auth" value="APP-${Date.now().toString().slice(-6)}"></label>`;
+  $('#complete').disabled=false;payModal.showModal();
+  const ci=$('#cashIn');if(ci){const qc=[...new Set([Math.ceil(t.total),Math.ceil(t.total/500)*500,Math.ceil(t.total/1000)*1000,Math.ceil(t.total/5000)*5000])].slice(0,4);
+    $('#quickCash').innerHTML=qc.map(v=>`<button type="button" class="ghost" data-cash="${v}">${money(v).replace('.00','')}</button>`).join('');$$('[data-cash]').forEach(b=>b.onclick=()=>{ci.value=b.dataset.cash;ci.oninput()});
+    ci.oninput=()=>{const c=+ci.value-t.total;$('#chg').textContent=c<0?'Short by '+fmt(-c):fmt(c)};ci.focus();ci.select()}}
+let completing=false;
+async function completeSale(e){e.preventDefault();if(completing)return;
+  const t=totals();let cashIn=null,change=null,auth='';
+  if(payMethod=='Cash'){cashIn=+$('#cashIn').value;if(!(cashIn>=t.total))return toast('Cash received is less than total','err');change=Math.round((cashIn-t.total)*100)/100}else auth=($('#auth').value||'').trim();
+  for(const i of state.cart){const p=state.products.find(x=>x.id==i.id);if(!p||p.stock<i.qty)return toast('Not enough stock for '+(p?p.name:'an item'),'err')}
+  completing=true;$('#complete').disabled=true;
+  const items=state.cart.map(i=>{const p=state.products.find(x=>x.id==i.id);p.stock-=i.qty;return{id:p.id,name:p.name,sku:p.sku,barcode:p.barcode,price:p.price,qty:i.qty}});
+  state.saleSeq++;const sale={id:'LOUNGE-'+String(state.saleSeq).padStart(4,'0'),date:new Date().toISOString(),items,totals:t,pay:payMethod,cashIn,change,auth,cashier:user,printed:0};
+  state.sales.push(sale);state.cart=[];state.cartDisc=0;save();payModal.close();lastSale=sale;showReceipt(sale);render();
+  try{await finishSaleHardware(sale)}finally{completing=false}}
+function showReceipt(s){$('#receipt').innerHTML=receiptHTML(s);$('#printStatus').textContent='';$('#reprint').onclick=()=>reprintSale(s);updateReprintBtn();if(!receiptModal.open)receiptModal.showModal()}
+
+/* ---------- inventory ---------- */
+function renderInv(){$('#inv').innerHTML=state.products.map(p=>{const low=p.stock<3,exp=isExpired(p),soon=expiringSoon(p);
+  const badges=[exp?'<span class="badge warn">Expired</span>':'',soon?'<span class="badge amber">Expires soon</span>':'',low?'<span class="badge warn">Low stock</span>':''].join(' ')||'<span class="badge ok">OK</span>';
+  return `<tr class="${exp?'expired':(low||soon)?'risk':''}"><td>${esc(p.name)}</td><td>${esc(p.sku)}</td><td>${esc(p.barcode)}</td><td>${esc(p.cat)}</td><td>${fmt(p.price)}</td><td>${p.stock}</td><td>${p.expiry?new Date(p.expiry+'T00:00:00').toLocaleDateString('en-GB'):'Not set'}</td><td>${badges}</td><td class="actions"><button type="button" class="ghost" onclick="editProduct('${esc(p.id)}')">Edit</button><button type="button" class="ghost" onclick="restock('${esc(p.id)}')">+5</button><button type="button" class="danger" onclick="removeProduct('${esc(p.id)}')">Remove</button></td></tr>`}).join('')}
+function clearProductForm(){['newName','newSku','newBarcode','newCat','newExpiry'].forEach(id=>$('#'+id).value='');$('#newPrice').value=0;$('#newStock').value=0;editingId=null;$('#addProduct').textContent='Add item';$('#cancelEdit').hidden=true;$('#invTitle').textContent='Inventory'}
+function saveProductForm(){const name=$('#newName').value.trim();if(!name)return toast('Enter item name','err');
+  const price=Number($('#newPrice').value),stock=Number($('#newStock').value);
+  if(!(price>=0))return toast('Price must be 0 or more','err');if(!(stock>=0)||!Number.isInteger(stock))return toast('Stock must be a whole number','err');
+  const barcode=normCode($('#newBarcode').value)||(Date.now().toString()),sku=$('#newSku').value.trim()||'SKU-'+Date.now().toString().slice(-5);
+  const dupB=state.products.find(p=>p.id!==editingId&&normCode(p.barcode)===barcode);if(dupB)return toast('Barcode already used by '+dupB.name,'err');
+  const dupS=state.products.find(p=>p.id!==editingId&&String(p.sku).toLowerCase()===sku.toLowerCase());if(dupS)return toast('SKU already used by '+dupS.name,'err');
+  const data={name,sku,barcode,cat:$('#newCat').value.trim()||'General',price:Math.round(price*100)/100,stock,expiry:$('#newExpiry').value};
+  if(editingId){Object.assign(state.products.find(p=>p.id===editingId),data);toast('Item updated','ok')}else{state.products.push({id:'c'+Date.now(),...data});toast(name+' added','ok')}
+  clearProductForm();save();render();$('#newName').focus()}
+function editProduct(id){const p=state.products.find(x=>x.id==id);if(!p)return;editingId=id;$('#newName').value=p.name;$('#newSku').value=p.sku;$('#newBarcode').value=p.barcode;$('#newCat').value=p.cat;$('#newPrice').value=p.price;$('#newStock').value=p.stock;$('#newExpiry').value=p.expiry||'';$('#addProduct').textContent='Update item';$('#cancelEdit').hidden=false;$('#invTitle').textContent='Editing: '+p.name;window.scrollTo({top:0,behavior:'smooth'})}
+function removeProduct(id){const p=state.products.find(x=>x.id==id);if(!p)return;if(!confirm('Remove '+p.name+' from inventory?'))return;state.products=state.products.filter(x=>x.id!=id);state.cart=state.cart.filter(x=>x.id!=id);if(editingId===id)clearProductForm();save();render()}
+function restock(id){const p=state.products.find(x=>x.id==id);if(p){p.stock+=5;save();render()}}
+
+/* ---------- history ---------- */
+function renderSales(){const rev=state.sales.reduce((a,s)=>a+s.totals.total,0),sold=state.sales.reduce((a,s)=>a+s.items.reduce((x,i)=>x+i.qty,0),0),low=state.products.filter(p=>p.stock<3).length;
+  const today=new Date().toDateString(),todayRev=state.sales.filter(s=>new Date(s.date).toDateString()===today).reduce((a,s)=>a+s.totals.total,0);
+  $('#rev').textContent=fmt(rev);$('#adminRev').textContent=fmt(todayRev);$('#salesCount').textContent=state.sales.length;$('#itemsSold').textContent=sold;$('#lowStock').textContent=low;
+  $('#sales').innerHTML=state.sales.slice().reverse().map(s=>`<tr><td>${esc(s.id)}</td><td>${new Date(s.date).toLocaleString('en-GB')}</td><td><div style="display:grid;gap:6px">${s.items.map(i=>`<div><b>${i.qty} x ${esc(i.name)}</b><br><small class="muted">SKU: ${esc(i.sku||'N/A')} · Barcode: ${esc(i.barcode||'N/A')} · ${fmt(i.price)}</small></div>`).join('')}</div></td><td>${esc(s.pay)}${s.auth?'<br><small class="muted">'+esc(s.auth)+'</small>':''}</td><td>${fmt(s.totals.total)}</td><td><button type="button" class="ghost" onclick="openSale('${esc(s.id)}')">Receipt</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">No sales yet.</td></tr>'}
+function openSale(id){const s=state.sales.find(x=>x.id===id);if(s)showReceipt(s)}
+
+/* ---------- purchase orders ---------- */
+function poHTML(lines,supplier,id){return `<h3>THE LOUNGE</h3><p>DHA Phase 8 Broadway Lahore</p><p><b>Purchase Order${id?' '+esc(id):''}</b></p><p>Supplier: ${esc(supplier||'—')}<br>${new Date().toLocaleDateString('en-GB')}</p><hr>${lines.map(x=>`<div class="row"><span>${x.qty} x ${esc(x.name)} @ ${money(x.cost)}</span><span>${money(x.qty*x.cost)}</span></div>`).join('')||'<p>No PO lines.</p>'}<hr><div class="row total"><span>Total</span><span>${fmt(lines.reduce((a,x)=>a+x.qty*x.cost,0))}</span></div>`}
+function renderPo(){const opts=state.products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');if($('#poProduct').innerHTML!==opts)$('#poProduct').innerHTML=opts;
+  $('#poPrint').innerHTML=poHTML(state.pos,$('#supplier').value);
+  $('#poHistory').innerHTML=state.poHistory.length?'<table><thead><tr><th>PO</th><th>Date</th><th>Supplier</th><th>Lines</th><th>Total</th></tr></thead><tbody>'+state.poHistory.slice().reverse().map(p=>`<tr><td>${esc(p.id)}</td><td>${new Date(p.date).toLocaleDateString('en-GB')}</td><td>${esc(p.supplier)}</td><td>${p.lines.length}</td><td>${fmt(p.lines.reduce((a,x)=>a+x.qty*x.cost,0))}</td></tr>`).join('')+'</tbody></table>':'None yet.'}
+function printPurchaseOrder(){if(!state.pos.length)return toast('Add PO lines first','err');const area=$('#printArea');area.innerHTML='<div class="po-sheet">'+poHTML(state.pos,$('#supplier').value)+'</div>';document.body.classList.add('printing');
+  let done=false;const clean=()=>{if(done)return;done=true;document.body.classList.remove('printing');area.innerHTML=''};window.addEventListener('afterprint',clean,{once:true});window.print();setTimeout(clean,1500)}
+
+/* ---------- admin ---------- */
+function renderPrinterBits(){const on=!!serialPort&&printerStatus==='Ready';$('#printerState').textContent=serialPort?printerStatus:'Off';
+  $('#sidePrinter').innerHTML='Printer: <span class="pill '+(on?'on':'off')+'">'+(on?'Ready':esc(serialPort?printerStatus:'Not connected'))+'</span>';
+  const b=$('[data-device="printer"]');if(b)b.textContent=serialPort?'Disconnect printer':'Connect serial printer';$('#testDrawer').disabled=$('#testPrint').disabled=!serialPort}
+function renderAdmin(){$('#terminalState').textContent=state.hardware.terminal?'On':'Off';const tb=$('[data-device="terminal"]');if(tb)tb.textContent=state.hardware.terminal?'Disconnect':'Connect';
+  const S=state.settings;$('#printerBaud').value=String(S.printerBaud);$('#flowControl').value=S.flowControl;$('#printerCols').value=String(S.printerCols);$('#drawerPin').value=String(S.drawerPin);$('#drawerOn').value=S.drawerOn;$('#autoPrint').checked=!!S.autoPrint;$('#autoCut').checked=!!S.autoCut;
+  if(document.activeElement!==$('#cashierPinSet'))$('#cashierPinSet').value=S.cashierPin;if(document.activeElement!==$('#adminPinSet'))$('#adminPinSet').value=S.adminPin;renderPrinterBits()}
+function savePins(){const c=$('#cashierPinSet').value.trim(),a=$('#adminPinSet').value.trim();if(!/^\d{4,8}$/.test(c)||!/^\d{4,8}$/.test(a))return toast('PINs must be 4–8 digits','err');if(c===a)return toast('Cashier and Admin PINs must differ','err');state.settings.cashierPin=c;state.settings.adminPin=a;save();$('#pinNotice').textContent='PINs updated.';setTimeout(()=>$('#pinNotice').textContent='',2500)}
+
+/* ================= BARCODE SCANNER ================= */
+function handleScan(raw){const code=normCode(raw);if(!code)return;
+  if(!user){beep(false);return toast('Log in before scanning','err')}
+  if($$('dialog').some(d=>d.open)){return}
+  if(view!=='register'){view='register';render()}
+  const p=state.products.find(x=>normCode(x.barcode)===code)||state.products.find(x=>String(x.sku).toLowerCase()===code.toLowerCase());
+  if(!p){beep(false);return toast('Barcode '+code+' not found – add it in Inventory first','err')}
+  if(add(p.id)){beep(true);toast('+ '+p.name,'ok')}}
+// Keyboard-wedge scanners type very fast then press Enter. Fields other than the scan box / search are left alone,
+// so scanning into Inventory > Barcode fills that field (for adding new products) without triggering a sale scan.
+let scanBuf='',scanLast=0;
+document.addEventListener('keydown',e=>{if(customerMode)return;const now=Date.now(),t=e.target,tag=t&&t.tagName;
+  const inField=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT',scanField=t&&(t.id==='barcode'||t.id==='search');
+  if(inField&&!scanField){scanBuf='';return}
+  if(e.key&&e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(now-scanLast>60)scanBuf='';scanBuf+=e.key;scanLast=now;return}
+  if(e.key==='Enter'){const code=scanBuf,fast=now-scanLast<=60;scanBuf='';if(t&&t.id==='barcode')return; // the scan form handles it
+    if(code.length>=4&&fast){e.preventDefault();e.stopPropagation();if(t&&t.id==='search'){t.value='';}handleScan(code)}}},true);
+
+/* ================= EVENTS ================= */
+$('#login').onsubmit=e=>{e.preventDefault();const expected=role=='admin'?state.settings.adminPin:state.settings.cashierPin;if($('#pin').value===expected){user=role;view='register';$('#pin').value='';render();setTimeout(()=>$('#barcode').focus(),50)}else{$('#pin').value='';toast('Invalid PIN','err');beep(false)}};
+$$('[data-role]').forEach(b=>b.onclick=()=>{role=b.dataset.role;$$('[data-role]').forEach(x=>x.classList.toggle('active',x==b));$('#pinLabel').textContent=role=='admin'?'Admin PIN':'Cashier PIN';$('#pin').focus()});
+$('#logout').onclick=()=>{user=null;view='register';$$('dialog').forEach(d=>d.open&&d.close());clearProductForm();render();$('#pin').focus()};
+$('#search').oninput=render;
+$('#disc').oninput=()=>{state.cartDisc=clamp($('#disc').value,0,100);save();render()};
+$('#tax').oninput=()=>{state.settings.taxPct=clamp($('#tax').value,0,100);save();render()};
+$('#disc').onchange=$('#tax').onchange=()=>{$('#disc').value=state.cartDisc;$('#tax').value=state.settings.taxPct};
+$('#clear').onclick=()=>{if(state.cart.length&&!confirm('Clear all items from this invoice?'))return;state.cart=[];state.cartDisc=0;save();render()};
+$('#cash').onclick=()=>openPay('Cash');$('#card').onclick=()=>openPay('Card');
+$('#payForm').onsubmit=completeSale;$('#payClose').onclick=()=>payModal.close();$('#receiptClose').onclick=()=>receiptModal.close();
+receiptModal.addEventListener('close',()=>{if(user&&view==='register')setTimeout(()=>$('#barcode').focus(),30)});
+$('#scan').onsubmit=e=>{e.preventDefault();handleScan($('#barcode').value);$('#barcode').value='';$('#barcode').focus()};
+$('#addProduct').onclick=saveProductForm;$('#cancelEdit').onclick=clearProductForm;
+['newName','newSku','newCat','newPrice','newStock'].forEach(id=>$('#'+id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveProductForm()}}));
+$('#newBarcode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const code=normCode($('#newBarcode').value);const ex=state.products.find(p=>p.id!==editingId&&normCode(p.barcode)===code);if(ex)toast('This barcode already belongs to '+ex.name,'err');else $('#newCat').focus()}});
+$('#savePins').onclick=savePins;
+$('#addPo').onclick=()=>{const p=state.products.find(x=>x.id==$('#poProduct').value);if(!p)return toast('Add inventory items first','err');const qty=Math.max(1,Math.trunc(+$('#poQty').value||1)),cost=+$('#poCost').value>0?+$('#poCost').value:p.price;state.pos.push({id:p.id,name:p.name,qty,cost});save();render()};
+$('#clearPo').onclick=()=>{state.pos=[];save();render()};
+$('#supplier').oninput=renderPo;
+$('#savePo').onclick=()=>{if(!state.pos.length)return toast('Add PO lines first','err');const supplier=$('#supplier').value.trim();if(!supplier)return toast('Enter supplier name','err');state.poSeq++;state.poHistory.push({id:'PO-'+String(state.poSeq).padStart(4,'0'),date:new Date().toISOString(),supplier,lines:state.pos});state.pos=[];$('#supplier').value='';save();render();toast('Purchase order saved','ok')};
+$('#printPo').onclick=printPurchaseOrder;
+const setS=(k,v)=>{state.settings[k]=v;save()};
+$('#printerBaud').onchange=async()=>{setS('printerBaud',Number($('#printerBaud').value));if(serialPort){await closePort();ensureOpen().then(()=>setPrinterStatus('Ready')).catch(e=>setPrinterStatus('Error'))}};
+$('#flowControl').onchange=async()=>{setS('flowControl',$('#flowControl').value);if(serialPort){await closePort();ensureOpen().then(()=>setPrinterStatus('Ready')).catch(e=>setPrinterStatus('Error'))}};
+$('#printerCols').onchange=()=>setS('printerCols',Number($('#printerCols').value));
+$('#drawerPin').onchange=()=>setS('drawerPin',Number($('#drawerPin').value));
+$('#drawerOn').onchange=()=>setS('drawerOn',$('#drawerOn').value);
+$('#autoPrint').onchange=()=>setS('autoPrint',$('#autoPrint').checked);
+$('#autoCut').onchange=()=>setS('autoCut',$('#autoCut').checked);
+$('#testPrint').onclick=async()=>{try{await serialWrite(buildTestBytes());setPrinterStatus('Ready');toast('Test page sent','ok')}catch(e){setPrinterStatus('Error');toast('Printer error: '+e.message,'err')}};
+$('#testDrawer').onclick=async()=>{try{await serialWrite(new EscPos().init().drawer(Number(state.settings.drawerPin)||0).bytes());setPrinterStatus('Ready');toast('Drawer signal sent','ok')}catch(e){setPrinterStatus('Error');toast('Drawer error: '+e.message,'err')}};
+$('[data-device="terminal"]').onclick=()=>{state.hardware.terminal=!state.hardware.terminal;save();render()};
+$('[data-device="printer"]').onclick=connectSerialPrinter;
+if(channel&&!customerMode)channel.addEventListener('message',e=>{if(e.data&&e.data.type==='hello')broadcast()});
+
+/* ================= START ================= */
+if(customerMode){startCustomerDisplay()}
+else{setInterval(()=>$('#clock').textContent=new Date().toLocaleString('en-GB'),1000);render();autoReconnectPrinter();$('#pin').focus()}
 </script>
 </body>
 </html>
