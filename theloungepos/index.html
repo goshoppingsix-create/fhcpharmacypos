@@ -153,12 +153,13 @@ body.customer-display .shell,body.customer-display dialog,body.customer-display 
     <label class="field">Barcode<input id="newBarcode" placeholder="Scan or type" autocomplete="off"></label>
     <label class="field">Category<input id="newCat" placeholder="Category" list="catList"></label>
     <label class="field">Price (Rs.)<input id="newPrice" type="number" min="0" step="0.01" value="0"></label>
+    <label class="field">Tax % (optional)<input id="newTax" type="number" min="0" max="100" step="0.1" value="0" placeholder="0 = no tax"></label>
     <label class="field">Stock<input id="newStock" type="number" min="0" step="1" value="0"></label>
     <label class="field">Expiry date<input id="newExpiry" type="date"></label>
   </div>
   <datalist id="catList"></datalist>
   <div class="actions"><button id="addProduct" class="primary" type="button">Add item</button><button id="cancelEdit" class="ghost" type="button" hidden>Cancel edit</button></div>
-  <div style="overflow:auto;margin-top:12px"><table><thead><tr><th>Item</th><th>SKU</th><th>Barcode</th><th>Category</th><th>Price</th><th>Stock</th><th>Expiry</th><th>Status</th><th>Action</th></tr></thead><tbody id="inv"></tbody></table></div>
+  <div style="overflow:auto;margin-top:12px"><table><thead><tr><th>Item</th><th>SKU</th><th>Barcode</th><th>Category</th><th>Price</th><th>Tax</th><th>Stock</th><th>Expiry</th><th>Status</th><th>Action</th></tr></thead><tbody id="inv"></tbody></table></div>
 </div></section>
 
 <section id="history" class="view">
@@ -177,6 +178,7 @@ body.customer-display .shell,body.customer-display dialog,body.customer-display 
 <section id="admin" class="view">
   <div class="metrics"><div class="metric"><span>Today Revenue</span><strong id="adminRev">Rs. 0.00</strong></div><div class="metric"><span>Printer / Drawer</span><strong id="printerState">Off</strong></div><div class="metric"><span>Card Machine</span><strong id="terminalState">Off</strong></div><div class="metric"><span>Scanner</span><strong id="scannerState">Ready</strong></div></div>
   <div class="box"><h2>Admin PIN Settings</h2><div class="form-grid"><label class="field">Cashier PIN<input id="cashierPinSet" type="password" inputmode="numeric"></label><label class="field">Admin PIN<input id="adminPinSet" type="password" inputmode="numeric"></label></div><button id="savePins" class="primary" type="button">Save PINs</button><p id="pinNotice" class="notice"></p></div>
+  <div class="box" style="margin-top:14px"><div class="head"><div><h2>Sales History</h2><p class="muted" id="adminSalesNote">Every completed sale is saved automatically.</p></div><div class="actions"><button id="openHistory" class="ghost" type="button">Open full history</button><button id="salesCsv" class="primary" type="button">Download sales (CSV)</button></div></div><div style="overflow:auto"><table><thead><tr><th>Invoice</th><th>Date</th><th>Items</th><th>Payment</th><th>Total</th><th></th></tr></thead><tbody id="adminSales"></tbody></table></div></div>
   <div class="box" style="margin-top:14px"><h2>Backup</h2><p class="muted">All products, sales and settings are stored in this browser on this computer. Download a backup before clearing browser data or moving to another computer.</p><div class="actions"><button id="backupBtn" class="primary" type="button">Download backup</button><label class="ghost" style="padding:10px 12px;border-radius:8px;font-weight:700;cursor:pointer">Restore backup<input id="restoreFile" type="file" accept=".json,application/json" hidden></label></div></div>
   <div class="box" style="margin-top:14px"><h2>Hardware Connections</h2>
     <div class="device"><div><b>Built-in Serial Thermal Printer + Cash Drawer</b><p class="muted">Prints 57mm receipts directly (no print dialog, exactly one copy) and opens the cash drawer automatically when a payment is completed. Use Chrome or Edge. Click Connect once and pick the printer's COM / USB-serial port; it reconnects automatically after that.</p>
@@ -223,20 +225,20 @@ let toastT;function toast(msg,kind=''){const t=$('#toast');t.textContent=msg;t.c
 let audioCtx;function beep(ok=true){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=ok?1650:320;g.gain.value=.07;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+(ok?.07:.25))}catch(e){}}
 
 /* ---------------- state ---------------- */
-const DEFAULT_SETTINGS={cashierPin:'1234',adminPin:'9999',printerBaud:9600,flowControl:'none',printerCols:32,drawerPin:0,drawerOn:'all',autoPrint:true,autoCut:true,taxPct:0,serialPrinterInfo:null,portIndex:null,printMode:'serial'};
+const DEFAULT_SETTINGS={cashierPin:'1234',adminPin:'9999',printerBaud:9600,flowControl:'none',printerCols:32,drawerPin:0,drawerOn:'all',autoPrint:true,autoCut:true,serialPrinterInfo:null,portIndex:null,printMode:'serial'};
 const SEED=[['c1','Espresso','COF-1001','9201001000017','Coffee',350,80],['c2','Cappuccino','COF-1002','9201001000024','Coffee',520,70],['c3','Cafe Latte','COF-1003','9201001000031','Coffee',540,65],['c4','Iced Americano','CLD-2101','9201001000048','Cold Drinks',480,55],['c5','Caramel Frappe','CLD-2201','9201001000055','Cold Drinks',750,35],['c6','Club Sandwich','FOD-3001','9201001000062','Food',950,30],['c7','Chicken Panini','FOD-3002','9201001000079','Food',875,26],['c8','Chocolate Brownie','DES-4101','9201001000086','Desserts',425,22],['c9','Cheesecake Slice','DES-4201','9201001000093','Desserts',695,18],['c10','Mineral Water','CLD-2001','9201001000109','Cold Drinks',150,90]].map(p=>({id:p[0],name:p[1],sku:p[2],barcode:p[3],cat:p[4],price:p[5],stock:p[6],expiry:''}));
 function loadState(){let s=null;try{s=JSON.parse(localStorage.theloungepos||'null')}catch(e){}s=s||{};
   s.settings={...DEFAULT_SETTINGS,...(s.settings||{})};s.hardware={terminal:false,...(s.hardware||{})};
-  s.products=Array.isArray(s.products)?s.products:SEED.map(p=>({...p}));s.products.forEach(p=>{p.expiry=p.expiry||'';p.price=Number(p.price)||0;p.stock=Math.trunc(Number(p.stock)||0)});
+  s.products=Array.isArray(s.products)?s.products:SEED.map(p=>({...p}));s.products.forEach(p=>{p.expiry=p.expiry||'';p.taxPct=clamp(p.taxPct,0,100);p.price=Number(p.price)||0;p.stock=Math.trunc(Number(p.stock)||0)});
   s.cart=(s.cart||[]).filter(i=>s.products.some(p=>p.id==i.id)&&i.qty>0);s.sales=s.sales||[];s.pos=s.pos||[];s.poHistory=s.poHistory||[];
-  s.cartDisc=clamp(s.cartDisc,0,100);s.settings.taxPct=0;s.saleSeq=Math.max(Number(s.saleSeq)||0,s.sales.length);s.poSeq=Number(s.poSeq)||s.poHistory.length;return s}
+  s.cartDisc=clamp(s.cartDisc,0,100);s.saleSeq=Math.max(Number(s.saleSeq)||0,s.sales.length);s.poSeq=Number(s.poSeq)||s.poHistory.length;return s}
 let state=loadState();
 function save(){localStorage.theloungepos=JSON.stringify(state)}
 let role='cashier',user=null,view='register',payMethod='Cash',cat='All',editingId=null,lastSale=null;
 const customerMode=new URLSearchParams(location.search).get('display')==='customer';
 const channel='BroadcastChannel'in window?new BroadcastChannel('theloungepos-customer-display'):null;
 
-function totals(st=state){const sub=st.cart.reduce((a,i)=>{const p=st.products.find(x=>x.id==i.id);return a+(p?p.price*i.qty:0)},0);const discPct=clamp(st.cartDisc,0,100),taxPct=0;const disc=sub*discPct/100,tax=(sub-disc)*taxPct/100;const r=x=>Math.round(x*100)/100;return{sub:r(sub),disc:r(disc),tax:r(tax),total:r(sub-disc+tax),discPct,taxPct}}
+function totals(st=state){const discPct=clamp(st.cartDisc,0,100);let sub=0,tax=0;for(const i of st.cart){const p=st.products.find(x=>x.id==i.id);if(!p)continue;const line=p.price*i.qty;sub+=line;tax+=line*(1-discPct/100)*clamp(p.taxPct,0,100)/100}const r=x=>Math.round(x*100)/100,disc=sub*discPct/100;return{sub:r(sub),disc:r(disc),tax:r(tax),total:r(sub-disc+tax),discPct,taxPct:null}}
 function snapshot(st=state){return{type:'cart',items:st.cart.map(i=>{const p=st.products.find(x=>x.id==i.id);return p?{id:p.id,name:p.name,price:p.price,qty:i.qty}:null}).filter(Boolean),total:totals(st).total}}
 function broadcast(){if(channel)channel.postMessage(snapshot())}
 
@@ -410,7 +412,7 @@ function render(){
   $$('[data-cat]').forEach(b=>b.onclick=()=>{cat=b.dataset.cat;render()});
   const ps=state.products.filter(p=>(cat=='All'||p.cat==cat)&&[p.name,p.sku,p.barcode].join(' ').toLowerCase().includes(q));
   $('#count').textContent=ps.length+' items available';
-  $('#products').innerHTML=ps.map(p=>`<button type="button" class="product" data-add="${esc(p.id)}" ${p.stock<1||isExpired(p)?'disabled':''}><b>${esc(p.name)}</b><small>${esc(p.sku)}<br>${esc(p.barcode)}</small><div class="price">${fmt(p.price)}</div><small>${isExpired(p)?'Expired':p.stock<1?'Out of stock':p.stock+' in stock'}</small></button>`).join('')||'<p class="muted">No matching items.</p>';
+  $('#products').innerHTML=ps.map(p=>`<button type="button" class="product" data-add="${esc(p.id)}" ${p.stock<1||isExpired(p)?'disabled':''}><b>${esc(p.name)}</b><small>${esc(p.sku)}<br>${esc(p.barcode)}</small><div class="price">${fmt(p.price)}${p.taxPct>0?` <small>+${p.taxPct}% tax</small>`:''}</div><small>${isExpired(p)?'Expired':p.stock<1?'Out of stock':p.stock+' in stock'}</small></button>`).join('')||'<p class="muted">No matching items.</p>';
   $$('[data-add]').forEach(b=>b.onclick=()=>add(b.dataset.add));
   $('#catList').innerHTML=[...new Set(state.products.map(p=>p.cat))].map(c=>`<option value="${esc(c)}">`).join('');
   renderCart();renderInv();renderSales();renderPo();renderAdmin()}
@@ -426,7 +428,7 @@ function renderCart(){const lines=state.cart.map(i=>({...state.products.find(p=>
   $('#cartCount').textContent=lines.length?lines.reduce((a,b)=>a+b.qty,0)+' items':'No items';
   $('#cart').innerHTML=lines.map(i=>`<div class="item"><div><b>${esc(i.name)}</b><br><small class="muted">${esc(i.barcode)}</small><br>${fmt(i.price*i.qty)}</div><div class="qty"><button type="button" onclick="setQty('${esc(i.id)}',-1)">−</button><b>${i.qty}</b><button type="button" onclick="setQty('${esc(i.id)}',1)">+</button><button type="button" class="x" title="Remove" onclick="removeLine('${esc(i.id)}')">×</button></div></div>`).join('')||'<p class="muted">No items on invoice.</p>';
   const t=totals();if(document.activeElement!==$('#disc'))$('#disc').value=state.cartDisc;
-  $('#totals').innerHTML=`<div class="row"><span>Subtotal</span><b>${fmt(t.sub)}</b></div><div class="row"><span>Discount</span><b>-${fmt(t.disc)}</b></div><div class="row total"><span>Total</span><span>${fmt(t.total)}</span></div>`;
+  $('#totals').innerHTML=`<div class="row"><span>Subtotal</span><b>${fmt(t.sub)}</b></div><div class="row"><span>Discount</span><b>-${fmt(t.disc)}</b></div>${t.tax>0?`<div class="row"><span>Tax</span><b>${fmt(t.tax)}</b></div>`:''}<div class="row total"><span>Total</span><span>${fmt(t.total)}</span></div>`;
   $('#cash').disabled=$('#card').disabled=!lines.length;broadcast()}
 
 /* ---------- payment ---------- */
@@ -444,7 +446,7 @@ async function completeSale(e){e.preventDefault();if(completing)return;
   if(payMethod=='Cash'){cashIn=+$('#cashIn').value;if(!(cashIn>=t.total))return toast('Cash received is less than total','err');change=Math.round((cashIn-t.total)*100)/100}else auth=($('#auth').value||'').trim();
   for(const i of state.cart){const p=state.products.find(x=>x.id==i.id);if(!p||p.stock<i.qty)return toast('Not enough stock for '+(p?p.name:'an item'),'err')}
   completing=true;$('#complete').disabled=true;
-  const items=state.cart.map(i=>{const p=state.products.find(x=>x.id==i.id);p.stock-=i.qty;return{id:p.id,name:p.name,sku:p.sku,barcode:p.barcode,price:p.price,qty:i.qty}});
+  const items=state.cart.map(i=>{const p=state.products.find(x=>x.id==i.id);p.stock-=i.qty;return{id:p.id,name:p.name,sku:p.sku,barcode:p.barcode,price:p.price,qty:i.qty,taxPct:p.taxPct||0}});
   state.saleSeq++;const sale={id:'LOUNGE-'+String(state.saleSeq).padStart(4,'0'),date:new Date().toISOString(),items,totals:t,pay:payMethod,cashIn,change,auth,cashier:user,printed:0};
   state.sales.push(sale);state.cart=[];state.cartDisc=0;save();payModal.close();lastSale=sale;showReceipt(sale);render();
   try{await finishSaleHardware(sale)}finally{completing=false}}
@@ -453,18 +455,19 @@ function showReceipt(s){$('#receipt').innerHTML=receiptHTML(s);$('#printStatus')
 /* ---------- inventory ---------- */
 function renderInv(){$('#inv').innerHTML=state.products.map(p=>{const low=p.stock<3,exp=isExpired(p),soon=expiringSoon(p);
   const badges=[exp?'<span class="badge warn">Expired</span>':'',soon?'<span class="badge amber">Expires soon</span>':'',low?'<span class="badge warn">Low stock</span>':''].join(' ')||'<span class="badge ok">OK</span>';
-  return `<tr class="${exp?'expired':(low||soon)?'risk':''}"><td>${esc(p.name)}</td><td>${esc(p.sku)}</td><td>${esc(p.barcode)}</td><td>${esc(p.cat)}</td><td>${fmt(p.price)}</td><td>${p.stock}</td><td>${p.expiry?new Date(p.expiry+'T00:00:00').toLocaleDateString('en-GB'):'Not set'}</td><td>${badges}</td><td class="actions"><button type="button" class="ghost" onclick="editProduct('${esc(p.id)}')">Edit</button><button type="button" class="ghost" onclick="restock('${esc(p.id)}')">+5</button><button type="button" class="danger" onclick="removeProduct('${esc(p.id)}')">Remove</button></td></tr>`}).join('')}
-function clearProductForm(){['newName','newSku','newBarcode','newCat','newExpiry'].forEach(id=>$('#'+id).value='');$('#newPrice').value=0;$('#newStock').value=0;editingId=null;$('#addProduct').textContent='Add item';$('#cancelEdit').hidden=true;$('#invTitle').textContent='Inventory'}
+  return `<tr class="${exp?'expired':(low||soon)?'risk':''}"><td>${esc(p.name)}</td><td>${esc(p.sku)}</td><td>${esc(p.barcode)}</td><td>${esc(p.cat)}</td><td>${fmt(p.price)}</td><td>${p.taxPct>0?p.taxPct+'%':'—'}</td><td>${p.stock}</td><td>${p.expiry?new Date(p.expiry+'T00:00:00').toLocaleDateString('en-GB'):'Not set'}</td><td>${badges}</td><td class="actions"><button type="button" class="ghost" onclick="editProduct('${esc(p.id)}')">Edit</button><button type="button" class="ghost" onclick="restock('${esc(p.id)}')">+5</button><button type="button" class="danger" onclick="removeProduct('${esc(p.id)}')">Remove</button></td></tr>`}).join('')}
+function clearProductForm(){['newName','newSku','newBarcode','newCat','newExpiry'].forEach(id=>$('#'+id).value='');$('#newPrice').value=0;$('#newTax').value=0;$('#newStock').value=0;editingId=null;$('#addProduct').textContent='Add item';$('#cancelEdit').hidden=true;$('#invTitle').textContent='Inventory'}
 function saveProductForm(){const name=$('#newName').value.trim();if(!name)return toast('Enter item name','err');
   const price=Number($('#newPrice').value),stock=Number($('#newStock').value);
   if(!(price>=0))return toast('Price must be 0 or more','err');if(!(stock>=0)||!Number.isInteger(stock))return toast('Stock must be a whole number','err');
   const barcode=normCode($('#newBarcode').value)||(Date.now().toString()),sku=$('#newSku').value.trim()||'SKU-'+Date.now().toString().slice(-5);
   const dupB=state.products.find(p=>p.id!==editingId&&normCode(p.barcode)===barcode);if(dupB)return toast('Barcode already used by '+dupB.name,'err');
   const dupS=state.products.find(p=>p.id!==editingId&&String(p.sku).toLowerCase()===sku.toLowerCase());if(dupS)return toast('SKU already used by '+dupS.name,'err');
-  const data={name,sku,barcode,cat:$('#newCat').value.trim()||'General',price:Math.round(price*100)/100,stock,expiry:$('#newExpiry').value};
+  const taxPct=Number($('#newTax').value||0);if(!(taxPct>=0&&taxPct<=100))return toast('Tax must be between 0 and 100%','err');
+  const data={name,sku,barcode,cat:$('#newCat').value.trim()||'General',price:Math.round(price*100)/100,taxPct,stock,expiry:$('#newExpiry').value};
   if(editingId){Object.assign(state.products.find(p=>p.id===editingId),data);toast('Item updated','ok')}else{state.products.push({id:'c'+Date.now(),...data});toast(name+' added','ok')}
   clearProductForm();save();render();$('#newName').focus()}
-function editProduct(id){const p=state.products.find(x=>x.id==id);if(!p)return;editingId=id;$('#newName').value=p.name;$('#newSku').value=p.sku;$('#newBarcode').value=p.barcode;$('#newCat').value=p.cat;$('#newPrice').value=p.price;$('#newStock').value=p.stock;$('#newExpiry').value=p.expiry||'';$('#addProduct').textContent='Update item';$('#cancelEdit').hidden=false;$('#invTitle').textContent='Editing: '+p.name;window.scrollTo({top:0,behavior:'smooth'})}
+function editProduct(id){const p=state.products.find(x=>x.id==id);if(!p)return;editingId=id;$('#newName').value=p.name;$('#newSku').value=p.sku;$('#newBarcode').value=p.barcode;$('#newCat').value=p.cat;$('#newPrice').value=p.price;$('#newTax').value=p.taxPct||0;$('#newStock').value=p.stock;$('#newExpiry').value=p.expiry||'';$('#addProduct').textContent='Update item';$('#cancelEdit').hidden=false;$('#invTitle').textContent='Editing: '+p.name;window.scrollTo({top:0,behavior:'smooth'})}
 function removeProduct(id){const p=state.products.find(x=>x.id==id);if(!p)return;if(!confirm('Remove '+p.name+' from inventory?'))return;state.products=state.products.filter(x=>x.id!=id);state.cart=state.cart.filter(x=>x.id!=id);if(editingId===id)clearProductForm();save();render()}
 function restock(id){const p=state.products.find(x=>x.id==id);if(p){p.stock+=5;save();render()}}
 
@@ -472,7 +475,9 @@ function restock(id){const p=state.products.find(x=>x.id==id);if(p){p.stock+=5;s
 function renderSales(){const rev=state.sales.reduce((a,s)=>a+s.totals.total,0),sold=state.sales.reduce((a,s)=>a+s.items.reduce((x,i)=>x+i.qty,0),0),low=state.products.filter(p=>p.stock<3).length;
   const today=new Date().toDateString(),todayRev=state.sales.filter(s=>new Date(s.date).toDateString()===today).reduce((a,s)=>a+s.totals.total,0);
   $('#rev').textContent=fmt(rev);$('#adminRev').textContent=fmt(todayRev);$('#salesCount').textContent=state.sales.length;$('#itemsSold').textContent=sold;$('#lowStock').textContent=low;
-  $('#sales').innerHTML=state.sales.slice().reverse().map(s=>`<tr><td>${esc(s.id)}</td><td>${new Date(s.date).toLocaleString('en-GB')}</td><td><div style="display:grid;gap:6px">${s.items.map(i=>`<div><b>${i.qty} x ${esc(i.name)}</b><br><small class="muted">SKU: ${esc(i.sku||'N/A')} · Barcode: ${esc(i.barcode||'N/A')} · ${fmt(i.price)}</small></div>`).join('')}</div></td><td>${esc(s.pay)}${s.auth?'<br><small class="muted">'+esc(s.auth)+'</small>':''}</td><td>${fmt(s.totals.total)}</td><td><button type="button" class="ghost" onclick="openSale('${esc(s.id)}')">Receipt</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">No sales yet.</td></tr>'}
+  $('#sales').innerHTML=state.sales.slice().reverse().map(s=>`<tr><td>${esc(s.id)}</td><td>${new Date(s.date).toLocaleString('en-GB')}</td><td><div style="display:grid;gap:6px">${s.items.map(i=>`<div><b>${i.qty} x ${esc(i.name)}</b><br><small class="muted">SKU: ${esc(i.sku||'N/A')} · Barcode: ${esc(i.barcode||'N/A')} · ${fmt(i.price)}</small></div>`).join('')}</div></td><td>${esc(s.pay)}${s.auth?'<br><small class="muted">'+esc(s.auth)+'</small>':''}</td><td>${fmt(s.totals.total)}</td><td><button type="button" class="ghost" onclick="openSale('${esc(s.id)}')">Receipt</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">No sales yet.</td></tr>';
+  const recent=state.sales.slice(-15).reverse();$('#adminSalesNote').textContent=state.sales.length+(state.sales.length===1?' sale':' sales')+' saved on this till'+(state.sales.length?(' · last: '+new Date(state.sales[state.sales.length-1].date).toLocaleString('en-GB')):'')+(state.sales.length>15?' · showing latest 15':'');
+  $('#adminSales').innerHTML=recent.map(s=>`<tr><td>${esc(s.id)}</td><td>${new Date(s.date).toLocaleString('en-GB')}</td><td>${s.items.map(i=>i.qty+' x '+esc(i.name)).join('<br>')}</td><td>${esc(s.pay)}</td><td>${fmt(s.totals.total)}</td><td><button type="button" class="ghost" onclick="openSale('${esc(s.id)}')">Receipt</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">No sales yet.</td></tr>'}
 function openSale(id){const s=state.sales.find(x=>x.id===id);if(s)showReceipt(s)}
 
 /* ---------- purchase orders ---------- */
@@ -524,7 +529,7 @@ $('#payForm').onsubmit=completeSale;$('#payClose').onclick=()=>payModal.close();
 receiptModal.addEventListener('close',()=>{if(user&&view==='register')setTimeout(()=>$('#barcode').focus(),30)});
 $('#scan').onsubmit=e=>{e.preventDefault();handleScan($('#barcode').value);$('#barcode').value='';$('#barcode').focus()};
 $('#addProduct').onclick=saveProductForm;$('#cancelEdit').onclick=clearProductForm;
-['newName','newSku','newCat','newPrice','newStock'].forEach(id=>$('#'+id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveProductForm()}}));
+['newName','newSku','newCat','newPrice','newTax','newStock'].forEach(id=>$('#'+id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveProductForm()}}));
 $('#newBarcode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const code=normCode($('#newBarcode').value);const ex=state.products.find(p=>p.id!==editingId&&normCode(p.barcode)===code);if(ex)toast('This barcode already belongs to '+ex.name,'err');else $('#newCat').focus()}});
 $('#savePins').onclick=savePins;
 $('#addPo').onclick=()=>{const p=state.products.find(x=>x.id==$('#poProduct').value);if(!p)return toast('Add inventory items first','err');const qty=Math.max(1,Math.trunc(+$('#poQty').value||1)),cost=+$('#poCost').value>0?+$('#poCost').value:p.price;state.pos.push({id:p.id,name:p.name,qty,cost});save();render()};
@@ -546,6 +551,10 @@ $('[data-device="terminal"]').onclick=()=>{state.hardware.terminal=!state.hardwa
 $('[data-device="printer"]').onclick=connectSerialPrinter;
 $('#backupBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));a.download='lounge-pos-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $('#restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.products)||!Array.isArray(d.sales))throw new Error('Not a Lounge POS backup');if(!confirm('Replace all data on this till with the backup ('+d.products.length+' products, '+d.sales.length+' sales)?'))return;localStorage.theloungepos=JSON.stringify(d);state=loadState();save();render();toast('Backup restored','ok')}catch(err){toast('Restore failed: '+err.message,'err')}e.target.value=''};
+$('#openHistory').onclick=()=>{view='history';render()};
+$('#salesCsv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Invoice','Date','Product','SKU','Barcode','Qty','Unit price','Tax %','Line total','Invoice subtotal','Discount','Tax','Invoice total','Payment','Cashier']];
+  state.sales.forEach(s=>s.items.forEach(i=>rows.push([s.id,new Date(s.date).toLocaleString('en-GB'),i.name,i.sku,i.barcode,i.qty,i.price,i.taxPct||0,i.qty*i.price,s.totals.sub,s.totals.disc,s.totals.tax,s.totals.total,s.pay,s.cashier||''])));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='lounge-sales-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $('#printMode').onchange=()=>{setS('printMode',$('#printMode').value);renderAdmin()};
 $('#allowPort').onclick=async()=>{if(!hasSerial())return alert('Use Google Chrome or Microsoft Edge.');try{await navigator.serial.requestPort();toast('Port allowed','ok')}catch(e){}refreshPortPick()};
 $('#findPrinter').onclick=async()=>{const b=$('#findPrinter');b.disabled=true;b.textContent='Searching…';try{await findPrinter()}finally{b.disabled=false;b.textContent='Find printer automatically'}};
