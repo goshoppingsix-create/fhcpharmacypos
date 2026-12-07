@@ -316,8 +316,8 @@ function drawerWanted(sale){return state.settings.drawerOn==='cash'?sale.pay==='
 async function finishSaleHardware(sale){
   const openDrawer=drawerWanted(sale);const doPrint=state.settings.autoPrint;
   if(state.settings.printMode==='driver'){if(!doPrint)return;printBusy=true;updateReprintBtn();try{await browserPrintReceipt(sale,false);sale.printed=(sale.printed||0)+1;save();$('#printStatus').textContent='Sent to Windows printer'+(openDrawer?' (drawer opens if enabled in the printer driver)':'')}finally{printBusy=false;updateReprintBtn()}return}
-  if(!serialPort){$('#printStatus').textContent=doPrint?'Printer not connected – showing receipt on screen. Connect the printer in Admin.':'';
-    if(openDrawer)toast('Cash drawer not opened: printer/drawer not connected (Admin > Hardware).','err');return}
+  if(!serialPort){if(doPrint){printBusy=true;updateReprintBtn();try{await browserPrintReceipt(sale,false);sale.printed=(sale.printed||0)+1;save();$('#printStatus').textContent='Sent to Windows printer (direct printer not connected)'}finally{printBusy=false;updateReprintBtn()}}
+    return}
   if(!doPrint&&!openDrawer)return;
   printBusy=true;updateReprintBtn();$('#printStatus').textContent=doPrint?'Printing receipt…':'Opening drawer…';
   try{
