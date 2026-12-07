@@ -175,7 +175,7 @@ body.customer-display .shell,body.customer-display dialog,body.customer-display 
   <div class="metrics"><div class="metric"><span>Today Revenue</span><strong id="adminRev">Rs. 0.00</strong></div><div class="metric"><span>Printer / Drawer</span><strong id="printerState">Off</strong></div><div class="metric"><span>Card Machine</span><strong id="terminalState">Off</strong></div><div class="metric"><span>Scanner</span><strong id="scannerState">Ready</strong></div></div>
   <div class="box"><h2>Admin PIN Settings</h2><div class="form-grid"><label class="field">Cashier PIN<input id="cashierPinSet" type="password" inputmode="numeric"></label><label class="field">Admin PIN<input id="adminPinSet" type="password" inputmode="numeric"></label></div><button id="savePins" class="primary" type="button">Save PINs</button><p id="pinNotice" class="notice"></p></div>
   <div class="box" style="margin-top:14px"><div class="head"><div><h2>Sales History</h2><p class="muted" id="adminSalesNote">Every completed sale is saved automatically.</p></div><div class="actions"><button id="openHistory" class="ghost" type="button">Open full history</button><button id="salesCsv" class="primary" type="button">Download sales (CSV)</button></div></div><div style="overflow:auto"><table><thead><tr><th>Invoice</th><th>Date</th><th>Items</th><th>Payment</th><th>Total</th><th></th></tr></thead><tbody id="adminSales"></tbody></table></div></div>
-  <div class="box" style="margin-top:14px"><h2>Backup</h2><p class="muted">All products, sales and settings are stored in this browser on this computer. Download a backup before clearing browser data or moving to another computer.</p><div class="actions"><button id="backupBtn" class="primary" type="button">Download backup</button><label class="ghost" style="padding:10px 12px;border-radius:8px;font-weight:700;cursor:pointer">Restore backup<input id="restoreFile" type="file" accept=".json,application/json" hidden></label></div></div>
+  <div class="box" style="margin-top:14px"><h2>Backup</h2><p class="muted">All products, sales and settings are stored in this browser on this computer. Download a backup regularly, and before clearing browser data or moving to another computer.</p><p id="storageInfo" class="notice" style="font-weight:600"></p><div class="actions"><button id="backupBtn" class="primary" type="button">Download backup</button><label class="ghost" style="padding:10px 12px;border-radius:8px;font-weight:700;cursor:pointer">Restore backup<input id="restoreFile" type="file" accept=".json,application/json" hidden></label></div></div>
   <div class="box" style="margin-top:14px"><h2>Hardware Connections</h2>
     <div class="device"><div><b>Built-in Serial Thermal Printer + Cash Drawer</b><p class="muted">Prints 57mm receipts directly (no print dialog, exactly one copy) and opens the cash drawer automatically when a payment is completed. Use Chrome or Edge. Click Connect once and pick the printer's COM / USB-serial port; it reconnects automatically after that.</p>
       <div class="form-grid">
@@ -223,13 +223,27 @@ let audioCtx;function beep(ok=true){try{audioCtx=audioCtx||new (window.AudioCont
 /* ---------------- state ---------------- */
 const DEFAULT_SETTINGS={cashierPin:'1234',adminPin:'9999',printerBaud:9600,flowControl:'none',printerCols:32,drawerPin:0,drawerOn:'all',autoPrint:true,autoCut:true,serialPrinterInfo:null,portIndex:null,printMode:'serial'};
 const SEED=[['p1','Paracetamol 500mg','MED-1001','8901001000017','Medicine',350,78],['p2','Vitamin C Tablets','SUP-2040','8901001000024','Supplements',899,35],['p3','Digital Thermometer','DEV-3308','8901001000031','Devices',1475,17],['p4','Cough Syrup','MED-1502','8901001000048','Medicine',625,42],['p5','First Aid Bandage','WEL-1100','8901001000055','Wellness',250,120],['p6','Antiseptic Solution','WEL-1200','8901001000062','Wellness',425,64],['p7','Blood Pressure Monitor','DEV-4401','8901001000079','Devices',3999,9],['p8','Electrolyte Sachets','SUP-9001','8901001000086','Supplements',575,26],['p9','Hand Sanitizer','WEL-7000','8901001000093','Wellness',125,88],['p10','Allergy Relief','MED-3330','8901001000109','Medicine',375,54]].map(p=>({id:p[0],name:p[1],sku:p[2],barcode:p[3],cat:p[4],price:p[5],stock:p[6],expiry:''}));
-function loadState(){let s=null;try{s=JSON.parse(localStorage.fhcpos||'null')}catch(e){}s=s||{};
+const STORE_KEY='fhcpos',TAB_ID=Math.random().toString(36).slice(2);
+function loadState(){let s=null;try{s=JSON.parse(localStorage[STORE_KEY]||'null')}catch(e){}return normalize(s)}
+function normalize(s){s=s||{};
   s.settings={...DEFAULT_SETTINGS,...(s.settings||{})};s.hardware={terminal:false,...(s.hardware||{})};
   s.products=Array.isArray(s.products)?s.products:SEED.map(p=>({...p}));s.products.forEach(p=>{p.expiry=p.expiry||'';p.taxPct=clamp(p.taxPct,0,100);p.price=Number(p.price)||0;p.stock=Math.trunc(Number(p.stock)||0)});
   s.cart=(s.cart||[]).filter(i=>s.products.some(p=>p.id==i.id)&&i.qty>0);s.sales=s.sales||[];s.pos=s.pos||[];s.poHistory=s.poHistory||[];
   s.cartDisc=clamp(s.cartDisc,0,100);s.saleSeq=Math.max(Number(s.saleSeq)||0,s.sales.length);s.poSeq=Number(s.poSeq)||s.poHistory.length;return s}
 let state=loadState();
-function save(){localStorage.fhcpos=JSON.stringify(state)}
+/* ---- Storage: IndexedDB (large capacity) with localStorage fallback; tabs kept in sync ---- */
+const idb={p:null,open(){return this.p||(this.p=new Promise((res,rej)=>{const r=indexedDB.open('fhc-pharmacy-pos',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+  async get(k){const db=await this.open();return new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+  async put(k,v){const db=await this.open();return new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res();tx.onerror=tx.onabort=()=>rej(tx.error)})}};
+let storageMode='loading',storageReady,saveChain,saveWarned=false;
+storageReady=(async()=>{try{if(!('indexedDB'in window))throw new Error('no IndexedDB');let s=await idb.get(STORE_KEY);
+    if(!s){const legacy=JSON.parse(JSON.stringify(state));await idb.put(STORE_KEY,legacy);const back=await idb.get(STORE_KEY);if(back&&Array.isArray(back.sales)&&back.sales.length===legacy.sales.length){try{localStorage.removeItem(STORE_KEY)}catch(e){}}s=back}
+    state=normalize(s);storageMode='idb'}catch(e){console.error('IndexedDB unavailable – using localStorage',e);storageMode='local'}
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}})();
+saveChain=storageReady;
+function storageFail(err){console.error('Save failed',err);if(!saveWarned){saveWarned=true;alert('WARNING: the till could not save data ('+(err&&err.message||err)+'). Go to Admin and click "Download backup" now, then contact support.')}}
+function save(){saveChain=saveChain.then(async()=>{if(storageMode==='idb'){await idb.put(STORE_KEY,state)}else{localStorage[STORE_KEY]=JSON.stringify(state)}saveWarned=false;if(channel)channel.postMessage({type:'state',from:TAB_ID})}).catch(storageFail);return saveChain}
+async function reloadFromStorage(){try{const s=storageMode==='idb'?await idb.get(STORE_KEY):JSON.parse(localStorage[STORE_KEY]||'null');if(s)state=normalize(s)}catch(e){}}
 let role='cashier',user=null,view='register',payMethod='Cash',cat='All',editingId=null,lastSale=null;
 const customerMode=new URLSearchParams(location.search).get('display')==='customer';
 const channel='BroadcastChannel'in window?new BroadcastChannel('fhcpos-customer-display'):null;
@@ -262,7 +276,6 @@ function startCustomerDisplay(){
   document.body.classList.add('customer-display');$('#customerScreen').hidden=false;
   paintCustomer(snapshot(state));
   if(channel){channel.onmessage=e=>{if(e.data&&e.data.type==='cart')paintCustomer(e.data)};channel.postMessage({type:'hello'})}
-  window.addEventListener('storage',e=>{if(e.key==='fhcpos'){state=loadState();paintCustomer(snapshot(state))}});
   document.addEventListener('click',()=>{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})});
 }
 
@@ -412,7 +425,7 @@ function render(){
   $('#products').innerHTML=ps.map(p=>`<button type="button" class="product" data-add="${esc(p.id)}" ${p.stock<1||isExpired(p)?'disabled':''}><b>${esc(p.name)}</b><small>${esc(p.sku)}<br>${esc(p.barcode)}</small><div class="price">${fmt(p.price)}${p.taxPct>0?` <small>+${p.taxPct}% tax</small>`:''}</div><small>${isExpired(p)?'Expired':p.stock<1?'Out of stock':p.stock+' in stock'}</small></button>`).join('')||'<p class="muted">No matching items.</p>';
   $$('[data-add]').forEach(b=>b.onclick=()=>add(b.dataset.add));
   $('#catList').innerHTML=[...new Set(state.products.map(p=>p.cat))].map(c=>`<option value="${esc(c)}">`).join('');
-  renderCart();renderInv();renderSales();renderPo();renderAdmin()}
+  renderCart();if(view==='inventory')renderInv();if(view==='history'||view==='admin')renderSales();if(view==='purchase')renderPo();if(view==='admin')renderAdmin();else renderPrinterBits()}
 function add(id){const p=state.products.find(x=>x.id==id);if(!p)return false;
   if(isExpired(p)){beep(false);toast(p.name+' is expired and cannot be sold','err');return false}
   const c=state.cart.find(x=>x.id==id),inCart=c?c.qty:0;
@@ -472,7 +485,7 @@ function restock(id){const p=state.products.find(x=>x.id==id);if(p){p.stock+=5;s
 function renderSales(){const rev=state.sales.reduce((a,s)=>a+s.totals.total,0),sold=state.sales.reduce((a,s)=>a+s.items.reduce((x,i)=>x+i.qty,0),0),low=state.products.filter(p=>p.stock<=10).length;
   const today=new Date().toDateString(),todayRev=state.sales.filter(s=>new Date(s.date).toDateString()===today).reduce((a,s)=>a+s.totals.total,0);
   $('#rev').textContent=fmt(rev);$('#adminRev').textContent=fmt(todayRev);$('#salesCount').textContent=state.sales.length;$('#itemsSold').textContent=sold;$('#lowStock').textContent=low;
-  $('#sales').innerHTML=state.sales.slice().reverse().map(s=>`<tr><td>${esc(s.id)}</td><td>${new Date(s.date).toLocaleString('en-GB')}</td><td><div style="display:grid;gap:6px">${s.items.map(i=>`<div><b>${i.qty} x ${esc(i.name)}</b><br><small class="muted">SKU: ${esc(i.sku||'N/A')} · Barcode: ${esc(i.barcode||'N/A')} · ${fmt(i.price)}</small></div>`).join('')}</div></td><td>${esc(s.pay)}${s.auth?'<br><small class="muted">'+esc(s.auth)+'</small>':''}</td><td>${fmt(s.totals.total)}</td><td><button type="button" class="ghost" onclick="openSale('${esc(s.id)}')">Receipt</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">No sales yet.</td></tr>';
+  $('#sales').innerHTML=(state.sales.length>300?'<tr><td colspan="6" class="muted">Showing the latest 300 of '+state.sales.length+' sales. Use Admin → Download sales (CSV) for the full history.</td></tr>':'')+state.sales.slice(-300).reverse().map(s=>`<tr><td>${esc(s.id)}</td><td>${new Date(s.date).toLocaleString('en-GB')}</td><td><div style="display:grid;gap:6px">${s.items.map(i=>`<div><b>${i.qty} x ${esc(i.name)}</b><br><small class="muted">SKU: ${esc(i.sku||'N/A')} · Barcode: ${esc(i.barcode||'N/A')} · ${fmt(i.price)}</small></div>`).join('')}</div></td><td>${esc(s.pay)}${s.auth?'<br><small class="muted">'+esc(s.auth)+'</small>':''}</td><td>${fmt(s.totals.total)}</td><td><button type="button" class="ghost" onclick="openSale('${esc(s.id)}')">Receipt</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">No sales yet.</td></tr>';
   const recent=state.sales.slice(-15).reverse();$('#adminSalesNote').textContent=state.sales.length+(state.sales.length===1?' sale':' sales')+' saved on this till'+(state.sales.length?(' · last: '+new Date(state.sales[state.sales.length-1].date).toLocaleString('en-GB')):'')+(state.sales.length>15?' · showing latest 15':'');
   $('#adminSales').innerHTML=recent.map(s=>`<tr><td>${esc(s.id)}</td><td>${new Date(s.date).toLocaleString('en-GB')}</td><td>${s.items.map(i=>i.qty+' x '+esc(i.name)).join('<br>')}</td><td>${esc(s.pay)}</td><td>${fmt(s.totals.total)}</td><td><button type="button" class="ghost" onclick="openSale('${esc(s.id)}')">Receipt</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">No sales yet.</td></tr>'}
 function openSale(id){const s=state.sales.find(x=>x.id===id);if(s)showReceipt(s)}
@@ -547,7 +560,7 @@ $('#testDrawer').onclick=async()=>{try{await serialWrite(new EscPos().init().dra
 $('[data-device="terminal"]').onclick=()=>{state.hardware.terminal=!state.hardware.terminal;save();render()};
 $('[data-device="printer"]').onclick=connectSerialPrinter;
 $('#backupBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));a.download='fhc-pharmacy-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
-$('#restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.products)||!Array.isArray(d.sales))throw new Error('Not an FHC Pharmacy POS backup');if(!confirm('Replace all data on this till with the backup ('+d.products.length+' products, '+d.sales.length+' sales)?'))return;localStorage.fhcpos=JSON.stringify(d);state=loadState();save();render();toast('Backup restored','ok')}catch(err){toast('Restore failed: '+err.message,'err')}e.target.value=''};
+$('#restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.products)||!Array.isArray(d.sales))throw new Error('Not an FHC Pharmacy POS backup');if(!confirm('Replace all data on this till with the backup ('+d.products.length+' products, '+d.sales.length+' sales)?'))return;state=normalize(d);await save();render();toast('Backup restored','ok')}catch(err){toast('Restore failed: '+err.message,'err')}e.target.value=''};
 $('#openHistory').onclick=()=>{view='history';render()};
 $('#salesCsv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Invoice','Date','Product','SKU','Barcode','Qty','Unit price','Tax %','Line total','Invoice subtotal','Discount','Tax','Invoice total','Payment','Cashier']];
   state.sales.forEach(s=>s.items.forEach(i=>rows.push([s.id,new Date(s.date).toLocaleString('en-GB'),i.name,i.sku,i.barcode,i.qty,i.price,i.taxPct||0,i.qty*i.price,s.totals.sub,s.totals.disc,s.totals.tax,s.totals.total,s.pay,s.cashier||''])));
@@ -560,8 +573,13 @@ $('#portPick').onchange=async()=>{const ports=await navigator.serial.getPorts(),
 if(channel&&!customerMode)channel.addEventListener('message',e=>{if(e.data&&e.data.type==='hello')broadcast()});
 
 /* ================= START ================= */
-if(customerMode){startCustomerDisplay()}
-else{setInterval(()=>$('#clock').textContent=new Date().toLocaleString('en-GB'),1000);render();autoReconnectPrinter();$('#pin').focus()}
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(customerMode){storageReady.then(startCustomerDisplay)}
+else{setInterval(()=>$('#clock').textContent=new Date().toLocaleString('en-GB'),1000);$('#login button[type=submit],#login button').disabled=true;render();$('#pin').focus();
+  storageReady.then(()=>{$('#login button').disabled=false;render();renderStorageInfo()});autoReconnectPrinter();
+  if(channel)channel.addEventListener('message',async e=>{if(e.data&&e.data.type==='state'&&e.data.from!==TAB_ID){await reloadFromStorage();render()}})}
+function renderStorageInfo(){const el=$('#storageInfo');if(!el)return;const kb=Math.round(JSON.stringify(state).length/1024);el.textContent='Storage: '+(storageMode==='idb'?'browser database (large capacity)':'basic browser storage (limited to ~5 MB – back up often)')+' · data size '+kb+' KB · '+state.sales.length+' sales';
+  if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(p=>{el.textContent+=p?' · protected from automatic clean-up':''})}
 </script>
 </body>
 </html>
