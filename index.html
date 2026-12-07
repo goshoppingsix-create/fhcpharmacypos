@@ -137,8 +137,29 @@ body.customer-display .shell,body.customer-display dialog,body.customer-display 
       <div id="totals" class="totals"></div>
       <div class="pay"><button id="cash" class="primary" type="button">Cash</button><button id="card" class="primary" type="button">Card</button></div>
       <button id="clear" class="ghost" type="button" style="width:100%;margin-top:8px">Clear cart</button>
+      <button id="openReturns" class="ghost" type="button" style="width:100%;margin-top:8px">↩ Returns / Exchange</button>
     </aside>
   </div>
+</section>
+
+<section id="returns" class="view"><div class="grid">
+  <section class="panel">
+    <div class="head"><div><h2>Returns / Exchange</h2><p class="muted">1) Optional: enter the invoice number from the customer's receipt so they get back exactly what they paid. 2) Scan each returned product, or type its barcode and press Enter. Returned products go back into stock automatically.</p></div></div>
+    <form id="retInvForm" class="form-grid"><label class="field">Original invoice number (optional)<input id="retInvoice" placeholder="e.g. 0004" autocomplete="off"></label><div style="align-self:end;margin-bottom:8px"><button class="ghost" type="submit">Find invoice</button></div></form>
+    <div id="retInvInfo"></div>
+    <form id="retScan"><label class="field">Returned product barcode<input id="retBarcode" placeholder="Scan or type barcode, then Enter" autocomplete="off"></label></form>
+    <div id="retList" class="cart-list"></div>
+  </section>
+  <aside class="cart">
+    <div class="head"><div><h2>Return summary</h2></div><button id="retBack" class="ghost" type="button">← Register</button></div>
+    <label class="field">Reason<select id="retReason"><option>Customer changed mind</option><option>Wrong item</option><option>Damaged / faulty</option><option>Expired</option><option>Other</option></select></label>
+    <div id="retTotals" class="totals"></div>
+    <div class="pay"><button id="retRefundCash" class="primary" type="button">Refund cash</button><button id="retRefundCard" class="primary" type="button">Refund to card</button></div>
+    <button id="retExchange" class="primary" type="button" style="width:100%;margin-top:8px">Exchange – use as credit</button>
+    <button id="retCancel" class="ghost" type="button" style="width:100%;margin-top:8px">Cancel return</button>
+    <p id="retCreditNote" class="notice"></p>
+  </aside></div>
+  <div class="box" style="margin-top:14px"><h2>Recent returns</h2><div style="overflow:auto"><table><thead><tr><th>Return</th><th>Date</th><th>Items</th><th>Type</th><th>Refund</th><th></th></tr></thead><tbody id="retRecent"></tbody></table></div></div>
 </section>
 
 <section id="inventory" class="view"><div class="box">
@@ -159,8 +180,8 @@ body.customer-display .shell,body.customer-display dialog,body.customer-display 
 </div></section>
 
 <section id="history" class="view">
-  <div class="metrics"><div class="metric"><span>Revenue</span><strong id="rev">Rs. 0.00</strong></div><div class="metric"><span>Sales</span><strong id="salesCount">0</strong></div><div class="metric"><span>Items sold</span><strong id="itemsSold">0</strong></div><div class="metric"><span>Low stock</span><strong id="lowStock">0</strong></div></div>
-  <div class="box"><h2>Sales History</h2><div style="overflow:auto"><table><thead><tr><th>Invoice</th><th>Date</th><th>Items Sold</th><th>Payment</th><th>Total</th><th></th></tr></thead><tbody id="sales"></tbody></table></div></div>
+  <div class="metrics"><div class="metric"><span>Revenue (after returns)</span><strong id="rev">Rs. 0.00</strong></div><div class="metric"><span>Sales</span><strong id="salesCount">0</strong></div><div class="metric"><span>Items sold</span><strong id="itemsSold">0</strong></div><div class="metric"><span>Low stock</span><strong id="lowStock">0</strong></div></div>
+  <div class="box"><h2>Sales History <small class="muted" style="font-weight:600">· includes returns &amp; exchanges</small></h2><div style="overflow:auto"><table><thead><tr><th>Invoice</th><th>Date</th><th>Items Sold</th><th>Payment</th><th>Total</th><th></th></tr></thead><tbody id="sales"></tbody></table></div></div>
 </section>
 
 <section id="purchase" class="view"><div class="box">
@@ -172,9 +193,9 @@ body.customer-display .shell,body.customer-display dialog,body.customer-display 
 </div></section>
 
 <section id="admin" class="view">
-  <div class="metrics"><div class="metric"><span>Today Revenue</span><strong id="adminRev">Rs. 0.00</strong></div><div class="metric"><span>Printer / Drawer</span><strong id="printerState">Off</strong></div><div class="metric"><span>Card Machine</span><strong id="terminalState">Off</strong></div><div class="metric"><span>Scanner</span><strong id="scannerState">Ready</strong></div></div>
+  <div class="metrics"><div class="metric"><span>Today revenue (after returns)</span><strong id="adminRev">Rs. 0.00</strong></div><div class="metric"><span>Printer / Drawer</span><strong id="printerState">Off</strong></div><div class="metric"><span>Card Machine</span><strong id="terminalState">Off</strong></div><div class="metric"><span>Scanner</span><strong id="scannerState">Ready</strong></div></div>
   <div class="box"><h2>Admin PIN Settings</h2><div class="form-grid"><label class="field">Cashier PIN<input id="cashierPinSet" type="password" inputmode="numeric"></label><label class="field">Admin PIN<input id="adminPinSet" type="password" inputmode="numeric"></label></div><button id="savePins" class="primary" type="button">Save PINs</button><p id="pinNotice" class="notice"></p></div>
-  <div class="box" style="margin-top:14px"><div class="head"><div><h2>Sales History</h2><p class="muted" id="adminSalesNote">Every completed sale is saved automatically.</p></div><div class="actions"><button id="openHistory" class="ghost" type="button">Open full history</button><button id="salesCsv" class="primary" type="button">Download sales (CSV)</button></div></div><div style="overflow:auto"><table><thead><tr><th>Invoice</th><th>Date</th><th>Items</th><th>Payment</th><th>Total</th><th></th></tr></thead><tbody id="adminSales"></tbody></table></div></div>
+  <div class="box" style="margin-top:14px"><div class="head"><div><h2>Sales History <small class="muted" style="font-weight:600">· includes returns &amp; exchanges</small></h2><p class="muted" id="adminSalesNote">Every completed sale is saved automatically.</p></div><div class="actions"><button id="openHistory" class="ghost" type="button">Open full history</button><button id="salesCsv" class="primary" type="button">Download sales (CSV)</button></div></div><div style="overflow:auto"><table><thead><tr><th>Invoice</th><th>Date</th><th>Items</th><th>Payment</th><th>Total</th><th></th></tr></thead><tbody id="adminSales"></tbody></table></div></div>
   <div class="box" style="margin-top:14px"><h2>Backup</h2><p class="muted">All products, sales and settings are stored in this browser on this computer. Download a backup regularly, and before clearing browser data or moving to another computer.</p><p id="storageInfo" class="notice" style="font-weight:600"></p><div class="actions"><button id="backupBtn" class="primary" type="button">Download backup</button><label class="ghost" style="padding:10px 12px;border-radius:8px;font-weight:700;cursor:pointer">Restore backup<input id="restoreFile" type="file" accept=".json,application/json" hidden></label></div></div>
   <div class="box" style="margin-top:14px"><h2>Hardware Connections</h2>
     <div class="device"><div><b>Built-in Serial Thermal Printer + Cash Drawer</b><p class="muted">Prints 57mm receipts directly (no print dialog, exactly one copy) and opens the cash drawer automatically when a payment is completed. Use Chrome or Edge. Click Connect once and pick the printer's COM / USB-serial port; it reconnects automatically after that.</p>
@@ -228,7 +249,7 @@ function loadState(){let s=null;try{s=JSON.parse(localStorage[STORE_KEY]||'null'
 function normalize(s){s=s||{};
   s.settings={...DEFAULT_SETTINGS,...(s.settings||{})};s.hardware={terminal:false,...(s.hardware||{})};
   s.products=Array.isArray(s.products)?s.products:SEED.map(p=>({...p}));s.products.forEach(p=>{p.expiry=p.expiry||'';p.taxPct=clamp(p.taxPct,0,100);p.price=Number(p.price)||0;p.stock=Math.trunc(Number(p.stock)||0)});
-  s.cart=(s.cart||[]).filter(i=>s.products.some(p=>p.id==i.id)&&i.qty>0);s.sales=s.sales||[];s.pos=s.pos||[];s.poHistory=s.poHistory||[];
+  s.cart=(s.cart||[]).filter(i=>s.products.some(p=>p.id==i.id)&&i.qty>0);s.sales=s.sales||[];s.returns=s.returns||[];s.retSeq=Math.max(Number(s.retSeq)||0,s.returns.length);s.credit=s.credit&&s.credit.amount>0?s.credit:null;s.pos=s.pos||[];s.poHistory=s.poHistory||[];
   s.cartDisc=clamp(s.cartDisc,0,100);s.saleSeq=Math.max(Number(s.saleSeq)||0,s.sales.length);s.poSeq=Number(s.poSeq)||s.poHistory.length;return s}
 let state=loadState();
 /* ---- Storage: IndexedDB (large capacity) with localStorage fallback; tabs kept in sync ---- */
@@ -249,7 +270,7 @@ const customerMode=new URLSearchParams(location.search).get('display')==='custom
 const channel='BroadcastChannel'in window?new BroadcastChannel('fhcpos-customer-display'):null;
 
 function totals(st=state){const discPct=clamp(st.cartDisc,0,100);let sub=0,tax=0;for(const i of st.cart){const p=st.products.find(x=>x.id==i.id);if(!p)continue;const line=p.price*i.qty;sub+=line;tax+=line*(1-discPct/100)*clamp(p.taxPct,0,100)/100}const r=x=>Math.round(x*100)/100,disc=sub*discPct/100;return{sub:r(sub),disc:r(disc),tax:r(tax),total:r(sub-disc+tax),discPct,taxPct:null}}
-function snapshot(st=state){return{type:'cart',items:st.cart.map(i=>{const p=st.products.find(x=>x.id==i.id);return p?{id:p.id,name:p.name,price:p.price,qty:i.qty}:null}).filter(Boolean),total:totals(st).total,sum:totals(st)}}
+function snapshot(st=state){return{type:'cart',items:st.cart.map(i=>{const p=st.products.find(x=>x.id==i.id);return p?{id:p.id,name:p.name,price:p.price,qty:i.qty}:null}).filter(Boolean),total:r2(Math.max(0,totals(st).total-credit(st))),sum:{...totals(st),credit:credit(st)}}}
 function broadcast(){if(channel)channel.postMessage(snapshot())}
 
 /* ================= CUSTOMER DISPLAY ================= */
@@ -269,7 +290,7 @@ function paintCustomer(data){
     q.textContent=it.qty+'×';el.querySelector('b').textContent=it.name;el.querySelector('small').textContent=fmt(it.price)+' each';el.querySelector('.cd-amt').textContent=fmt(it.price*it.qty)});
   if(latest){cdEls.forEach(e=>e.classList.remove('latest'));latest.classList.add('latest');latest.scrollIntoView({block:'nearest'});setTimeout(()=>latest.classList.remove('enter'),300)}
   const n=items.reduce((a,i)=>a+i.qty,0);$('#cdCount').textContent=n?n+(n===1?' item':' items'):'Ready';
-  const sm=data&&data.sum,box2=$('#cdSummary');if(sm&&items.length&&(sm.disc>0||sm.tax>0)){box2.hidden=false;box2.innerHTML='<span>Subtotal <b>'+fmt(sm.sub)+'</b></span>'+(sm.disc>0?'<span>Discount <b>-'+fmt(sm.disc)+'</b></span>':'')+(sm.tax>0?'<span>Tax <b>'+fmt(sm.tax)+'</b></span>':'')}else box2.hidden=true;
+  const sm=data&&data.sum,box2=$('#cdSummary');if(sm&&items.length&&(sm.disc>0||sm.tax>0||sm.credit>0)){box2.hidden=false;box2.innerHTML='<span>Subtotal <b>'+fmt(sm.sub)+'</b></span>'+(sm.disc>0?'<span>Discount <b>-'+fmt(sm.disc)+'</b></span>':'')+(sm.tax>0?'<span>Tax <b>'+fmt(sm.tax)+'</b></span>':'')+(sm.credit>0?'<span>Exchange credit <b>-'+fmt(sm.credit)+'</b></span>':'')}else box2.hidden=true;
   if(cdLastTotal!==total){cdLastTotal=total;$('#cdTotal').textContent=fmt(total)}
 }
 function startCustomerDisplay(){
@@ -305,6 +326,7 @@ function receiptLines(sale,W){ // shared plain-text model for ESC/POS
   L.push(['hr']);L.push(['t',lr('Subtotal',money(t.sub),W)]);if(t.disc>0)L.push(['t',lr('Discount'+(t.discPct!=null?' ('+t.discPct+'%)':''),'-'+money(t.disc),W)]);
   if(t.tax>0)L.push(['t',lr('Tax'+(t.taxPct!=null?' ('+t.taxPct+'%)':''),money(t.tax),W)]);
   L.push(['total',t.total]);
+  if(sale.credit>0){L.push(['t',lr('Exchange credit '+(sale.creditRef||''),'-'+money(sale.credit),W)]);L.push(['t',lr('Amount due',money(sale.due||0),W)])}
   if(sale.pay==='Cash'){if(sale.cashIn!=null){L.push(['t',lr('Cash received',money(sale.cashIn),W)]);L.push(['t',lr('Change',money(sale.change),W)])}else L.push(['t',lr('Paid','Cash',W)])}
   else{L.push(['t',lr('Paid','Card',W)]);if(sale.auth)L.push(['t',lr('Approval',sale.auth,W)])}
   L.push(['hr']);return L}
@@ -348,8 +370,9 @@ async function reprintSale(sale){
 function updateReprintBtn(){const b=$('#reprint');if(b)b.disabled=printBusy}
 
 /* Browser fallback (only when the serial printer is not connected): one job, 57mm page sized to content */
-function browserPrintReceipt(sale,reprint){return new Promise(res=>{
-  const area=$('#printArea');area.innerHTML=receiptHTML(sale,reprint);document.body.classList.add('printing');
+function browserPrintReceipt(sale,reprint){return browserPrintHTML(receiptHTML(sale,reprint))}
+function browserPrintHTML(html){return new Promise(res=>{
+  const area=$('#printArea');area.innerHTML=html;document.body.classList.add('printing');
   const el=area.firstElementChild;area.style.display='block';const hmm=Math.ceil(el.getBoundingClientRect().height*25.4/96)+6;area.style.display='';
   const st=document.createElement('style');st.id='pageSize';st.textContent='@page{size:57mm '+hmm+'mm;margin:0}';document.head.appendChild(st);
   let done=false;const clean=()=>{if(done)return;done=true;document.body.classList.remove('printing');st.remove();area.innerHTML='';res()};
@@ -359,7 +382,7 @@ function receiptHTML(sale,reprint=false){const d=new Date(sale.date),t=sale.tota
   <div class="r"><span>Invoice</span><span>${esc(sale.id)}</span></div><div class="r"><span>Date</span><span>${d.toLocaleDateString('en-GB')} ${d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</span></div>${sale.cashier?`<div class="r"><span>Cashier</span><span>${esc(sale.cashier[0].toUpperCase()+sale.cashier.slice(1))}</span></div>`:''}<div class="hr"></div>
   ${sale.items.map(i=>`<div>${esc(i.name)}</div><div class="r"><span>&nbsp;&nbsp;${i.qty} x ${money(i.price)}</span><span>${money(i.qty*i.price)}</span></div>`).join('')}
   <div class="hr"></div><div class="r"><span>Subtotal</span><span>${money(t.sub)}</span></div>${t.disc>0?`<div class="r"><span>Discount${t.discPct!=null?' ('+t.discPct+'%)':''}</span><span>-${money(t.disc)}</span></div>`:''}${t.tax>0?`<div class="r"><span>Tax${t.taxPct!=null?' ('+t.taxPct+'%)':''}</span><span>${money(t.tax)}</span></div>`:''}
-  <div class="r big"><span>TOTAL</span><span>${fmt(t.total)}</span></div>
+  <div class="r big"><span>TOTAL</span><span>${fmt(t.total)}</span></div>${sale.credit>0?`<div class="r"><span>Exchange credit ${esc(sale.creditRef||'')}</span><span>-${money(sale.credit)}</span></div><div class="r"><span>Amount due</span><span>${money(sale.due||0)}</span></div>`:''}
   ${sale.pay==='Cash'?(sale.cashIn!=null?`<div class="r"><span>Cash received</span><span>${money(sale.cashIn)}</span></div><div class="r"><span>Change</span><span>${money(sale.change)}</span></div>`:'<div class="r"><span>Paid</span><span>Cash</span></div>'):`<div class="r"><span>Paid</span><span>Card</span></div>${sale.auth?`<div class="r"><span>Approval</span><span>${esc(sale.auth)}</span></div>`:''}`}
   <div class="hr"></div><div class="c">Thank you for choosing<br>FHC Pharmacy</div></div>`}
 
@@ -408,10 +431,10 @@ async function speedSheet(){const ports=await navigator.serial.getPorts();if(!po
   plog('Done. Pick that port in "Printer port", set that baud rate, then click Test print.');await refreshPortPick()}
 
 /* ================= REGISTER ================= */
-function nav(){const tabs=['register','inventory','history','purchase','admin'];
-  $('#nav').innerHTML=tabs.map(t=>`<button type="button" class="${view==t?'active':''}" data-view="${t}">${t==='purchase'?'Purchase Orders':t[0].toUpperCase()+t.slice(1)}</button>`).join('')+'<button type="button" id="customerDisplay">Customer Display ↗</button>';
+function nav(){const tabs=['register','returns','inventory','history','purchase','admin'];
+  $('#nav').innerHTML=tabs.map(t=>`<button type="button" class="${view==t?'active':''}" data-view="${t}">${t==='purchase'?'Purchase Orders':t==='returns'?'Returns / Exchange':t[0].toUpperCase()+t.slice(1)}</button>`).join('')+'<button type="button" id="customerDisplay">Customer Display ↗</button>';
   $('#customerDisplay').onclick=()=>{const url=new URL(location.href);url.searchParams.set('display','customer');window.open(url.toString(),'fhc-customer-display','popup')};
-  $$('[data-view]').forEach(b=>b.onclick=()=>{if(!user)return toast('Please log in first','err');if(user!=='admin'&&b.dataset.view!=='register')return toast('Admin login required','err');view=b.dataset.view;render()})}
+  $$('[data-view]').forEach(b=>b.onclick=()=>{if(!user)return toast('Please log in first','err');if(user!=='admin'&&!['register','returns'].includes(b.dataset.view))return toast('Admin login required','err');view=b.dataset.view;render()})}
 function isExpired(p){return p.expiry&&new Date(p.expiry+'T23:59:59')<new Date()}
 function expiringSoon(p){if(!p.expiry||isExpired(p))return false;return(new Date(p.expiry+'T23:59:59')-new Date())/864e5<=92}
 function render(){
@@ -425,7 +448,7 @@ function render(){
   $('#products').innerHTML=ps.map(p=>`<button type="button" class="product" data-add="${esc(p.id)}" ${p.stock<1||isExpired(p)?'disabled':''}><b>${esc(p.name)}</b><small>${esc(p.sku)}<br>${esc(p.barcode)}</small><div class="price">${fmt(p.price)}${p.taxPct>0?` <small>+${p.taxPct}% tax</small>`:''}</div><small>${isExpired(p)?'Expired':p.stock<1?'Out of stock':p.stock+' in stock'}</small></button>`).join('')||'<p class="muted">No matching items.</p>';
   $$('[data-add]').forEach(b=>b.onclick=()=>add(b.dataset.add));
   $('#catList').innerHTML=[...new Set(state.products.map(p=>p.cat))].map(c=>`<option value="${esc(c)}">`).join('');
-  renderCart();if(view==='inventory')renderInv();if(view==='history'||view==='admin')renderSales();if(view==='purchase')renderPo();if(view==='admin')renderAdmin();else renderPrinterBits()}
+  renderCart();if(view==='returns')renderReturns();if(view==='inventory')renderInv();if(view==='history'||view==='admin')renderSales();if(view==='purchase')renderPo();if(view==='admin')renderAdmin();else renderPrinterBits()}
 function add(id){const p=state.products.find(x=>x.id==id);if(!p)return false;
   if(isExpired(p)){beep(false);toast(p.name+' is expired and cannot be sold','err');return false}
   const c=state.cart.find(x=>x.id==id),inCart=c?c.qty:0;
@@ -438,29 +461,107 @@ function renderCart(){const lines=state.cart.map(i=>({...state.products.find(p=>
   $('#cartCount').textContent=lines.length?lines.reduce((a,b)=>a+b.qty,0)+' items':'No items';
   $('#cart').innerHTML=lines.map(i=>`<div class="item"><div><b>${esc(i.name)}</b><br><small class="muted">${esc(i.barcode)}</small><br>${fmt(i.price*i.qty)}</div><div class="qty"><button type="button" onclick="setQty('${esc(i.id)}',-1)">−</button><b>${i.qty}</b><button type="button" onclick="setQty('${esc(i.id)}',1)">+</button><button type="button" class="x" title="Remove" onclick="removeLine('${esc(i.id)}')">×</button></div></div>`).join('')||'<p class="muted">No items on invoice.</p>';
   const t=totals();if(document.activeElement!==$('#disc'))$('#disc').value=state.cartDisc;
-  $('#totals').innerHTML=`<div class="row"><span>Subtotal</span><b>${fmt(t.sub)}</b></div><div class="row"><span>Discount</span><b>-${fmt(t.disc)}</b></div>${t.tax>0?`<div class="row"><span>Tax</span><b>${fmt(t.tax)}</b></div>`:''}<div class="row total"><span>Total</span><span>${fmt(t.total)}</span></div>`;
+  $('#totals').innerHTML=`<div class="row"><span>Subtotal</span><b>${fmt(t.sub)}</b></div><div class="row"><span>Discount</span><b>-${fmt(t.disc)}</b></div>${t.tax>0?`<div class="row"><span>Tax</span><b>${fmt(t.tax)}</b></div>`:''}<div class="row total"><span>Total</span><span>${fmt(t.total)}</span></div>${creditRows(t)}`;
   $('#cash').disabled=$('#card').disabled=!lines.length;broadcast()}
 
 /* ---------- payment ---------- */
-function openPay(m){if(!state.cart.length)return toast('Cart is empty','err');if(m=='Card'&&!state.hardware.terminal)return toast('Enable the card machine in Admin first','err');
-  payMethod=m;const t=totals();$('#payTitle').textContent=m+' Payment · '+fmt(t.total);
-  $('#payBody').innerHTML=m=='Cash'?`<label class="field">Cash received<input id="cashIn" type="number" min="0" step="1" value="${Math.ceil(t.total)}"></label><div class="actions" id="quickCash"></div><p>Change due: <b id="chg">${fmt(Math.ceil(t.total)-t.total)}</b></p>`
-    :`<p>Card machine ready. Swipe, tap or insert card, then enter the approval code.</p><label class="field">Approval code<input id="auth" value="APP-${Date.now().toString().slice(-6)}"></label>`;
+function openPay(m){if(!state.cart.length)return toast('Cart is empty','err');
+  const t=totals(),c=credit(),due=r2(Math.max(0,t.total-c)),back=r2(Math.max(0,c-t.total));
+  if(m=='Card'&&due===0)m='Cash';
+  if(m=='Card'&&!state.hardware.terminal)return toast('Enable the card machine in Admin first','err');
+  payMethod=m;$('#payTitle').textContent=m+' Payment · '+fmt(due)+(c?' (after credit)':'');
+  if(m=='Cash'&&c&&due===0)$('#payBody').innerHTML=`<p>The exchange credit covers this sale.</p><p>Give back to customer: <b>${fmt(back)}</b></p><input id="cashIn" type="hidden" value="0">`;
+  else $('#payBody').innerHTML=m=='Cash'?`<label class="field">Cash received<input id="cashIn" type="number" min="0" step="1" value="${Math.ceil(due)}"></label><div class="actions" id="quickCash"></div><p>Change due: <b id="chg">${fmt(Math.ceil(due)-due)}</b></p>`
+    :`<p>Charge ${fmt(due)} on the card machine. Swipe, tap or insert card, then enter the approval code.</p><label class="field">Approval code<input id="auth" value="APP-${Date.now().toString().slice(-6)}"></label>`;
   $('#complete').disabled=false;payModal.showModal();
-  const ci=$('#cashIn');if(ci){const qc=[...new Set([Math.ceil(t.total),Math.ceil(t.total/500)*500,Math.ceil(t.total/1000)*1000,Math.ceil(t.total/5000)*5000])].slice(0,4);
+  const ci=$('#cashIn');if(ci&&ci.type!=='hidden'){const qc=[...new Set([Math.ceil(due),Math.ceil(due/500)*500,Math.ceil(due/1000)*1000,Math.ceil(due/5000)*5000])].filter(v=>v>0).slice(0,4);
     $('#quickCash').innerHTML=qc.map(v=>`<button type="button" class="ghost" data-cash="${v}">${money(v).replace('.00','')}</button>`).join('');$$('[data-cash]').forEach(b=>b.onclick=()=>{ci.value=b.dataset.cash;ci.oninput()});
-    ci.oninput=()=>{const c=+ci.value-t.total;$('#chg').textContent=c<0?'Short by '+fmt(-c):fmt(c)};ci.focus();ci.select()}}
+    ci.oninput=()=>{const ch=+ci.value-due;$('#chg').textContent=ch<0?'Short by '+fmt(-ch):fmt(ch)};ci.focus();ci.select()}else $('#complete').focus()}
 let completing=false;
 async function completeSale(e){e.preventDefault();if(completing)return;
-  const t=totals();let cashIn=null,change=null,auth='';
-  if(payMethod=='Cash'){cashIn=+$('#cashIn').value;if(!(cashIn>=t.total))return toast('Cash received is less than total','err');change=Math.round((cashIn-t.total)*100)/100}else auth=($('#auth').value||'').trim();
+  const t=totals(),c=credit(),due=r2(Math.max(0,t.total-c)),back=r2(Math.max(0,c-t.total));let cashIn=null,change=null,auth='';
+  if(payMethod=='Cash'){cashIn=+$('#cashIn').value||0;if(!(cashIn>=due))return toast('Cash received is less than the amount due','err');change=r2(cashIn-due+back)}else auth=($('#auth').value||'').trim();
   for(const i of state.cart){const p=state.products.find(x=>x.id==i.id);if(!p||p.stock<i.qty)return toast('Not enough stock for '+(p?p.name:'an item'),'err')}
   completing=true;$('#complete').disabled=true;
   const items=state.cart.map(i=>{const p=state.products.find(x=>x.id==i.id);p.stock-=i.qty;return{id:p.id,name:p.name,sku:p.sku,barcode:p.barcode,price:p.price,qty:i.qty,taxPct:p.taxPct||0}});
-  state.saleSeq++;const sale={id:'SALE-'+String(state.saleSeq).padStart(4,'0'),date:new Date().toISOString(),items,totals:t,pay:payMethod,cashIn,change,auth,cashier:user,printed:0};
-  state.sales.push(sale);state.cart=[];state.cartDisc=0;save();payModal.close();lastSale=sale;showReceipt(sale);render();
+  state.saleSeq++;const sale={id:'SALE-'+String(state.saleSeq).padStart(4,'0'),date:new Date().toISOString(),items,totals:t,pay:payMethod,cashIn,change,auth,cashier:user,printed:0,credit:c?r2(Math.min(c,t.total)):0,creditRef:c?state.credit.retId:null,due,creditBack:back};
+  state.sales.push(sale);if(c){const rr=state.returns.find(x=>x.id===state.credit.retId);if(rr){rr.exchangeSale=sale.id;rr.cashBack=back}state.credit=null}state.cart=[];state.cartDisc=0;save();payModal.close();lastSale=sale;showReceipt(sale);render();
   try{await finishSaleHardware(sale)}finally{completing=false}}
 function showReceipt(s){$('#receipt').innerHTML=receiptHTML(s);$('#printStatus').textContent='';$('#reprint').onclick=()=>reprintSale(s);updateReprintBtn();if(!receiptModal.open)receiptModal.showModal()}
+
+/* ---------- returns / exchange ---------- */
+const r2=x=>Math.round(x*100)/100;
+let retDraft={invoice:null,items:[]};
+function credit(st=state){return st.credit&&st.credit.amount>0?st.credit.amount:0}
+function creditRows(t){const c=credit();if(!c)return '';const due=r2(t.total-c);return `<div class="row"><span>Exchange credit (${esc(state.credit.retId)})</span><b>-${fmt(c)}</b></div><div class="row total"><span>${due>=0?'Amount due':'Give back to customer'}</span><span>${fmt(Math.abs(due))}</span></div><button type="button" class="ghost" style="width:100%" onclick="refundCredit()">Cancel exchange – refund credit in cash</button>`}
+function returnedQty(invId,pid){return state.returns.filter(r=>r.invoice===invId).reduce((a,r)=>a+r.items.filter(i=>i.id===pid).reduce((x,i)=>x+i.qty,0),0)}
+function findInvoice(){const q=$('#retInvoice').value.trim().toUpperCase();if(!q){clearRetInvoice();return}
+  const digits=q.replace(/\D/g,'');const s=state.sales.find(x=>x.id.toUpperCase()===q)||(digits&&state.sales.find(x=>x.id.replace(/\D/g,'').replace(/^0+/,'')===digits.replace(/^0+/,'')));
+  if(!s){beep(false);return toast('Invoice '+q+' not found on this till','err')}
+  if(retDraft.invoice!==s.id)retDraft.items=[];retDraft.invoice=s.id;$('#retInvoice').value=s.id;renderReturns();setTimeout(()=>$('#retBarcode').focus(),30)}
+function clearRetInvoice(){retDraft.invoice=null;retDraft.items=[];$('#retInvoice').value='';renderReturns()}
+function badReason(){return /Damaged|Expired/.test($('#retReason').value)}
+function addReturnItem(raw){const code=normCode(raw);if(!code)return;
+  const p=state.products.find(x=>normCode(x.barcode)===code)||state.products.find(x=>String(x.sku).toLowerCase()===code.toLowerCase());
+  const inv=retDraft.invoice&&state.sales.find(s=>s.id===retDraft.invoice);let pid,name,barcode,unit,max=Infinity;
+  if(inv){const it=inv.items.find(i=>(p&&i.id===p.id)||normCode(i.barcode)===code);
+    if(!it){beep(false);return toast('This product is not on invoice '+inv.id,'err')}
+    pid=it.id||(p&&p.id)||code;name=it.name;barcode=it.barcode;
+    unit=it.taxPct!=null?r2(it.price*(1-((inv.totals&&inv.totals.discPct)||0)/100)*(1+it.taxPct/100)):r2(it.price*(inv.totals&&inv.totals.sub?inv.totals.total/inv.totals.sub:1));
+    max=it.qty-returnedQty(inv.id,pid)}
+  else{if(!p){beep(false);return toast('Barcode '+code+' not found – type it again or find the invoice','err')}pid=p.id;name=p.name;barcode=p.barcode;unit=r2(p.price*(1+(p.taxPct||0)/100))}
+  const line=retDraft.items.find(i=>i.id===pid),have=line?line.qty:0;
+  if(have+1>max){beep(false);return toast(max<=0?'Already fully returned from '+inv.id:'Only '+max+' of this can be returned from '+inv.id,'err')}
+  if(line)line.qty++;else retDraft.items.push({id:pid,name,barcode,unit,qty:1,max,restock:!badReason()&&!!state.products.find(x=>x.id===pid)});
+  beep(true);toast('Return: '+name,'ok');renderReturns()}
+function retQty(id,d){const l=retDraft.items.find(i=>i.id===id);if(!l)return;if(d>0&&l.qty+d>l.max)return toast('Cannot return more than was bought','err');l.qty+=d;if(l.qty<1)retDraft.items=retDraft.items.filter(i=>i!==l);renderReturns()}
+function retRestock(id,v){const l=retDraft.items.find(i=>i.id===id);if(l)l.restock=v}
+function retTotal(){return r2(retDraft.items.reduce((a,i)=>a+i.unit*i.qty,0))}
+function retRow(r){return `<tr><td>${esc(r.id)}</td><td>${new Date(r.date).toLocaleString('en-GB')}</td><td>${r.items.map(i=>i.qty+' x '+esc(i.name)+(i.restock?'':' <small class="muted">(not restocked)</small>')).join('<br>')}</td><td>${esc(r.mode)}${r.method?' · '+esc(r.method):''}${r.exchangeSale?'<br><small class="muted">→ '+esc(r.exchangeSale)+'</small>':''}${r.invoice?'<br><small class="muted">from '+esc(r.invoice)+'</small>':''}</td><td>-${fmt(r.total)}</td><td><button type="button" class="ghost" onclick="openReturn('${esc(r.id)}')">Slip</button></td></tr>`}
+function renderReturns(){const inv=retDraft.invoice&&state.sales.find(s=>s.id===retDraft.invoice);
+  $('#retInvInfo').innerHTML=inv?`<div class="item" style="margin:6px 0"><div><b>${esc(inv.id)}</b> · ${new Date(inv.date).toLocaleString('en-GB')} · ${esc(inv.pay)} · ${fmt(inv.totals.total)}<br><small class="muted">${inv.items.map(i=>i.qty+' x '+esc(i.name)).join(', ')}</small></div><button type="button" class="ghost" onclick="clearRetInvoice()" title="Remove invoice">×</button></div>`:'<p class="muted" style="margin:4px 0">No invoice selected – the refund uses the current shelf price.</p>';
+  $('#retList').innerHTML=retDraft.items.map(i=>`<div class="item"><div><b>${esc(i.name)}</b><br><small class="muted">${esc(i.barcode)} · ${fmt(i.unit)} each</small><br>${fmt(i.unit*i.qty)}<label class="check" style="margin:6px 0 0"><input type="checkbox" ${i.restock?'checked':''} ${state.products.find(p=>p.id===i.id)?'':'disabled'} onchange="retRestock('${esc(i.id)}',this.checked)"> Put back into stock</label></div><div class="qty"><button type="button" onclick="retQty('${esc(i.id)}',-1)">−</button><b>${i.qty}</b><button type="button" onclick="retQty('${esc(i.id)}',1)">+</button></div></div>`).join('')||'<p class="muted">Scan or type the barcode of each returned product.</p>';
+  const tot=retTotal(),n=retDraft.items.reduce((a,i)=>a+i.qty,0);
+  $('#retTotals').innerHTML=`<div class="row"><span>Items returned</span><b>${n}</b></div><div class="row total"><span>Refund value</span><span>${fmt(tot)}</span></div>`;
+  ['#retRefundCash','#retRefundCard','#retExchange'].forEach(x=>$(x).disabled=!n||!!state.credit);
+  $('#retCreditNote').textContent=state.credit?'An exchange credit of '+fmt(state.credit.amount)+' ('+state.credit.retId+') is waiting on the register. Finish that sale or cancel it first.':'';
+  $('#retRecent').innerHTML=state.returns.slice(-10).reverse().map(retRow).join('')||'<tr><td colspan="6" class="muted">No returns yet.</td></tr>'}
+function cancelReturn(){retDraft={invoice:null,items:[]};$('#retInvoice').value='';renderReturns()}
+let returning=false;
+async function processReturn(mode,method){if(returning||!retDraft.items.length)return;if(state.credit)return toast('Finish the waiting exchange first','err');
+  if(method==='Card'&&!state.hardware.terminal)return toast('Enable the card machine in Admin first','err');
+  const tot=retTotal();if(!confirm(mode==='Exchange'?'Give the customer '+fmt(tot)+' credit towards new items?':'Refund '+fmt(tot)+(method==='Card'?' to the customer\'s card?':' in cash?')))return;
+  returning=true;try{
+  state.retSeq++;const ret={id:'RET-'+String(state.retSeq).padStart(4,'0'),date:new Date().toISOString(),invoice:retDraft.invoice,items:retDraft.items.map(i=>({id:i.id,name:i.name,barcode:i.barcode,sku:(state.products.find(p=>p.id===i.id)||{}).sku||'',unit:i.unit,qty:i.qty,restock:!!i.restock})),total:tot,mode,method:mode==='Refund'?method:null,reason:$('#retReason').value,cashier:user,printed:0};
+  ret.items.forEach(i=>{if(i.restock){const p=state.products.find(x=>x.id===i.id);if(p)p.stock+=i.qty}});
+  state.returns.push(ret);if(mode==='Exchange')state.credit={retId:ret.id,amount:tot};
+  await save();cancelReturn();
+  if(mode==='Exchange'){view='register';render();toast('Credit '+fmt(tot)+' applied – now scan the new items','ok')}else render();
+  showReturn(ret);await finishReturnHardware(ret)}finally{returning=false}}
+function refundCredit(){if(!state.credit)return;const r=state.returns.find(x=>x.id===state.credit.retId),amt=state.credit.amount;if(!confirm('Cancel the exchange and refund '+fmt(amt)+' in cash?'))return;
+  if(r){r.mode='Refund';r.method='Cash'}state.credit=null;save();render();toast('Refund '+fmt(amt)+' in cash','ok');if(r){showReturn(r);finishReturnHardware(r)}}
+function returnHTML(r,reprint=false){const d=new Date(r.date);
+  return `<div class="receipt57"><div class="brand57">FHC PHARMACY</div><div class="c">DHA Phase 8 Broadway Lahore</div><div class="c"><b>${r.mode==='Exchange'?'EXCHANGE CREDIT':'REFUND'}</b></div>${reprint?'<div class="c"><b>** REPRINT **</b></div>':''}<div class="hr"></div>
+  <div class="r"><span>Return</span><span>${esc(r.id)}</span></div>${r.invoice?`<div class="r"><span>Original invoice</span><span>${esc(r.invoice)}</span></div>`:''}<div class="r"><span>Date</span><span>${d.toLocaleDateString('en-GB')} ${d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</span></div>${r.cashier?`<div class="r"><span>Cashier</span><span>${esc(r.cashier[0].toUpperCase()+r.cashier.slice(1))}</span></div>`:''}<div class="hr"></div>
+  ${r.items.map(i=>`<div>${esc(i.name)}</div><div class="r"><span>&nbsp;&nbsp;${i.qty} x ${money(i.unit)}</span><span>-${money(i.qty*i.unit)}</span></div>`).join('')}
+  <div class="hr"></div><div class="r big"><span>${r.mode==='Exchange'?'CREDIT':'REFUND'}</span><span>${fmt(r.total)}</span></div>
+  <div class="r"><span>${r.mode==='Exchange'?'Used on':'Paid back'}</span><span>${r.mode==='Exchange'?esc(r.exchangeSale||'next sale'):esc(r.method||'')}</span></div><div class="r"><span>Reason</span><span>${esc(r.reason||'')}</span></div>
+  <div class="hr"></div><div class="c">Thank you for choosing<br>FHC Pharmacy</div></div>`}
+function buildReturnBytes(r,{reprint=false,openDrawer=false}={}){const W=Number(state.settings.printerCols)||32,e=new EscPos().init();if(openDrawer)e.drawer(Number(state.settings.drawerPin)||0);if(W===42)e.font(1);
+  const d=new Date(r.date);e.align(1).bold(true).size(2,2).line('FHC PHARMACY').size(1,1).line(r.mode==='Exchange'?'EXCHANGE CREDIT':'REFUND').bold(false).line('DHA Phase 8 Broadway Lahore');if(reprint)e.bold(true).line('** REPRINT **').bold(false);
+  e.align(0).line('-'.repeat(W)).line(lr('Return',r.id,W));if(r.invoice)e.line(lr('Original invoice',r.invoice,W));e.line(lr('Date',d.toLocaleDateString('en-GB')+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),W));e.line('-'.repeat(W));
+  r.items.forEach(i=>{wrap(i.name,W).forEach(x=>e.line(x));e.line(lr('  '+i.qty+' x '+money(i.unit),'-'+money(i.qty*i.unit),W))});
+  e.line('-'.repeat(W)).bold(true).size(1,2).line(lr(r.mode==='Exchange'?'CREDIT':'REFUND','Rs. '+money(r.total),W)).size(1,1).bold(false);
+  e.line(lr(r.mode==='Exchange'?'Use on':'Paid back',r.mode==='Exchange'?(r.exchangeSale||'next sale'):(r.method||''),W)).line(lr('Reason',r.reason||'',W)).line('-'.repeat(W)).align(1).line('Thank you for choosing FHC Pharmacy').align(0).feed(4);if(state.settings.autoCut)e.cut();return e.bytes()}
+async function finishReturnHardware(r){const openDrawer=r.mode==='Refund'&&r.method==='Cash',doPrint=state.settings.autoPrint;
+  if(state.settings.printMode==='driver'||!serialPort){if(!doPrint)return;printBusy=true;updateReprintBtn();try{await browserPrintHTML(returnHTML(r));r.printed=(r.printed||0)+1;save();$('#printStatus').textContent='Return slip sent to printer'+(openDrawer?' (drawer opens if enabled in the printer driver)':'')}finally{printBusy=false;updateReprintBtn()}return}
+  if(!doPrint&&!openDrawer)return;printBusy=true;updateReprintBtn();
+  try{await serialWrite(doPrint?buildReturnBytes(r,{openDrawer}):new EscPos().init().drawer(Number(state.settings.drawerPin)||0).bytes());if(doPrint){r.printed=(r.printed||0)+1;save()}$('#printStatus').textContent=(doPrint?'Return slip printed':'')+(openDrawer?(doPrint?' · ':'')+'Drawer opened':'');setPrinterStatus('Ready')}
+  catch(err){setPrinterStatus('Error');$('#printStatus').textContent='Printer error: '+err.message;toast('Printer error – slip not printed','err')}finally{printBusy=false;updateReprintBtn()}}
+function showReturn(r){$('#receipt').innerHTML=returnHTML(r);$('#printStatus').textContent='';$('#reprint').onclick=()=>reprintReturn(r);updateReprintBtn();if(!receiptModal.open)receiptModal.showModal()}
+async function reprintReturn(r){if(printBusy)return;if(!confirm('Print another copy of return slip '+r.id+'?'))return;printBusy=true;updateReprintBtn();
+  try{if(serialPort&&state.settings.printMode!=='driver')await serialWrite(buildReturnBytes(r,{reprint:true}));else await browserPrintHTML(returnHTML(r,true));r.printed=(r.printed||0)+1;save()}catch(e){toast('Printer error: '+e.message,'err')}finally{printBusy=false;updateReprintBtn()}}
+function openReturn(id){const r=state.returns.find(x=>x.id===id);if(r)showReturn(r)}
 
 /* ---------- inventory ---------- */
 function renderInv(){$('#inv').innerHTML=state.products.map(p=>{const low=p.stock<=10,exp=isExpired(p),soon=expiringSoon(p);
@@ -482,12 +583,15 @@ function removeProduct(id){const p=state.products.find(x=>x.id==id);if(!p)return
 function restock(id){const p=state.products.find(x=>x.id==id);if(p){p.stock+=5;save();render()}}
 
 /* ---------- history ---------- */
+function histEntries(){return state.sales.map(o=>({k:'s',d:o.date,o})).concat(state.returns.map(o=>({k:'r',d:o.date,o}))).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
+function saleHistRow(s,full){return `<tr><td>${esc(s.id)}</td><td>${new Date(s.date).toLocaleString('en-GB')}</td><td>${full?`<div style="display:grid;gap:6px">${s.items.map(i=>`<div><b>${i.qty} x ${esc(i.name)}</b><br><small class="muted">SKU: ${esc(i.sku||'N/A')} · Barcode: ${esc(i.barcode||'N/A')} · ${fmt(i.price)}</small></div>`).join('')}</div>`:s.items.map(i=>i.qty+' x '+esc(i.name)).join('<br>')}</td><td>${esc(s.pay)}${s.auth?'<br><small class="muted">'+esc(s.auth)+'</small>':''}${s.credit>0?'<br><small class="muted">Exchange credit '+esc(s.creditRef||'')+' −'+fmt(s.credit)+'</small>':''}</td><td>${fmt(s.totals.total)}</td><td><button type="button" class="ghost" onclick="openSale('${esc(s.id)}')">Receipt</button></td></tr>`}
+function retHistRow(r){return `<tr style="background:#fdf0ee"><td>${esc(r.id)}<br><span class="badge warn">${r.mode==='Exchange'?'Exchange':'Return'}</span></td><td>${new Date(r.date).toLocaleString('en-GB')}</td><td>${r.items.map(i=>i.qty+' x '+esc(i.name)+(i.restock?' <small class="muted">(back in stock)</small>':' <small class="muted">(not restocked)</small>')).join('<br>')}${r.invoice?'<br><small class="muted">From invoice '+esc(r.invoice)+'</small>':''}</td><td>${r.mode==='Exchange'?'Exchange credit'+(r.exchangeSale?' → '+esc(r.exchangeSale):''):'Refund · '+esc(r.method||'')}<br><small class="muted">${esc(r.reason||'')}${r.cashier?' · '+esc(r.cashier):''}</small></td><td style="color:var(--red);font-weight:700">−${fmt(r.total)}</td><td><button type="button" class="ghost" onclick="openReturn('${esc(r.id)}')">Slip</button></td></tr>`}
 function renderSales(){const rev=state.sales.reduce((a,s)=>a+s.totals.total,0),sold=state.sales.reduce((a,s)=>a+s.items.reduce((x,i)=>x+i.qty,0),0),low=state.products.filter(p=>p.stock<=10).length;
   const today=new Date().toDateString(),todayRev=state.sales.filter(s=>new Date(s.date).toDateString()===today).reduce((a,s)=>a+s.totals.total,0);
-  $('#rev').textContent=fmt(rev);$('#adminRev').textContent=fmt(todayRev);$('#salesCount').textContent=state.sales.length;$('#itemsSold').textContent=sold;$('#lowStock').textContent=low;
-  $('#sales').innerHTML=(state.sales.length>300?'<tr><td colspan="6" class="muted">Showing the latest 300 of '+state.sales.length+' sales. Use Admin → Download sales (CSV) for the full history.</td></tr>':'')+state.sales.slice(-300).reverse().map(s=>`<tr><td>${esc(s.id)}</td><td>${new Date(s.date).toLocaleString('en-GB')}</td><td><div style="display:grid;gap:6px">${s.items.map(i=>`<div><b>${i.qty} x ${esc(i.name)}</b><br><small class="muted">SKU: ${esc(i.sku||'N/A')} · Barcode: ${esc(i.barcode||'N/A')} · ${fmt(i.price)}</small></div>`).join('')}</div></td><td>${esc(s.pay)}${s.auth?'<br><small class="muted">'+esc(s.auth)+'</small>':''}</td><td>${fmt(s.totals.total)}</td><td><button type="button" class="ghost" onclick="openSale('${esc(s.id)}')">Receipt</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">No sales yet.</td></tr>';
-  const recent=state.sales.slice(-15).reverse();$('#adminSalesNote').textContent=state.sales.length+(state.sales.length===1?' sale':' sales')+' saved on this till'+(state.sales.length?(' · last: '+new Date(state.sales[state.sales.length-1].date).toLocaleString('en-GB')):'')+(state.sales.length>15?' · showing latest 15':'');
-  $('#adminSales').innerHTML=recent.map(s=>`<tr><td>${esc(s.id)}</td><td>${new Date(s.date).toLocaleString('en-GB')}</td><td>${s.items.map(i=>i.qty+' x '+esc(i.name)).join('<br>')}</td><td>${esc(s.pay)}</td><td>${fmt(s.totals.total)}</td><td><button type="button" class="ghost" onclick="openSale('${esc(s.id)}')">Receipt</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">No sales yet.</td></tr>'}
+  const refunds=state.returns.reduce((a,r)=>a+r.total,0),todayRefunds=state.returns.filter(r=>new Date(r.date).toDateString()===today).reduce((a,r)=>a+r.total,0);$('#rev').textContent=fmt(rev-refunds);$('#adminRev').textContent=fmt(todayRev-todayRefunds);$('#salesCount').textContent=state.sales.length;$('#itemsSold').textContent=sold;$('#lowStock').textContent=low;
+  const H=histEntries();$('#sales').innerHTML=(H.length>300?'<tr><td colspan="6" class="muted">Showing the latest 300 of '+H.length+' entries. Use Admin → Download sales (CSV) for the full history.</td></tr>':'')+H.slice(-300).reverse().map(e=>e.k==='s'?saleHistRow(e.o,true):retHistRow(e.o)).join('')||'<tr><td colspan="6" class="muted">No sales yet.</td></tr>';
+  const recent=state.sales.slice(-15).reverse();$('#adminSalesNote').textContent=state.sales.length+(state.sales.length===1?' sale':' sales')+' saved on this till'+(state.sales.length?(' · last: '+new Date(state.sales[state.sales.length-1].date).toLocaleString('en-GB')):'')+(state.sales.length>15?' · showing latest 15':'')+(state.returns.length?' · '+state.returns.length+(state.returns.length===1?' return/exchange':' returns/exchanges'):'');
+  $('#adminSales').innerHTML=H.slice(-15).reverse().map(e=>e.k==='s'?saleHistRow(e.o,false):retHistRow(e.o)).join('')||'<tr><td colspan="6" class="muted">No sales yet.</td></tr>'}
 function openSale(id){const s=state.sales.find(x=>x.id===id);if(s)showReceipt(s)}
 
 /* ---------- purchase orders ---------- */
@@ -512,6 +616,7 @@ function savePins(){const c=$('#cashierPinSet').value.trim(),a=$('#adminPinSet')
 function handleScan(raw){const code=normCode(raw);if(!code)return;
   if(!user){beep(false);return toast('Log in before scanning','err')}
   if($$('dialog').some(d=>d.open)){return}
+  if(view==='returns'){addReturnItem(code);return}
   if(view!=='register'){view='register';render()}
   const p=state.products.find(x=>normCode(x.barcode)===code)||state.products.find(x=>String(x.sku).toLowerCase()===code.toLowerCase());
   if(!p){beep(false);return toast('Barcode '+code+' not found – add it in Inventory first','err')}
@@ -520,16 +625,16 @@ function handleScan(raw){const code=normCode(raw);if(!code)return;
 // so scanning into Inventory > Barcode fills that field (for adding new products) without triggering a sale scan.
 let scanBuf='',scanLast=0;
 document.addEventListener('keydown',e=>{if(customerMode)return;const now=Date.now(),t=e.target,tag=t&&t.tagName;
-  const inField=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT',scanField=t&&(t.id==='barcode'||t.id==='search');
+  const inField=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT',scanField=t&&(t.id==='barcode'||t.id==='search'||t.id==='retBarcode');
   if(inField&&!scanField){scanBuf='';return}
   if(e.key&&e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(now-scanLast>60)scanBuf='';scanBuf+=e.key;scanLast=now;return}
-  if(e.key==='Enter'){const code=scanBuf,fast=now-scanLast<=60;scanBuf='';if(t&&t.id==='barcode')return; // the scan form handles it
+  if(e.key==='Enter'){const code=scanBuf,fast=now-scanLast<=60;scanBuf='';if(t&&(t.id==='barcode'||t.id==='retBarcode'))return; // the scan form handles it
     if(code.length>=4&&fast){e.preventDefault();e.stopPropagation();if(t&&t.id==='search'){t.value='';}handleScan(code)}}},true);
 
 /* ================= EVENTS ================= */
 $('#login').onsubmit=e=>{e.preventDefault();const expected=role=='admin'?state.settings.adminPin:state.settings.cashierPin;if($('#pin').value===expected){user=role;view='register';$('#pin').value='';render();setTimeout(()=>$('#barcode').focus(),50)}else{$('#pin').value='';toast('Invalid PIN','err');beep(false)}};
 $$('[data-role]').forEach(b=>b.onclick=()=>{role=b.dataset.role;$$('[data-role]').forEach(x=>x.classList.toggle('active',x==b));$('#pinLabel').textContent=role=='admin'?'Admin PIN':'Cashier PIN';$('#pin').focus()});
-$('#logout').onclick=()=>{user=null;view='register';$$('dialog').forEach(d=>d.open&&d.close());clearProductForm();render();$('#pin').focus()};
+$('#logout').onclick=()=>{user=null;view='register';retDraft={invoice:null,items:[]};$$('dialog').forEach(d=>d.open&&d.close());clearProductForm();render();$('#pin').focus()};
 $('#search').oninput=render;
 $('#disc').oninput=()=>{state.cartDisc=clamp($('#disc').value,0,100);save();render()};
 $('#disc').onchange=()=>{$('#disc').value=state.cartDisc};
@@ -538,6 +643,12 @@ $('#cash').onclick=()=>openPay('Cash');$('#card').onclick=()=>openPay('Card');
 $('#payForm').onsubmit=completeSale;$('#payClose').onclick=()=>payModal.close();$('#receiptClose').onclick=()=>receiptModal.close();
 receiptModal.addEventListener('close',()=>{if(user&&view==='register')setTimeout(()=>$('#barcode').focus(),30)});
 $('#scan').onsubmit=e=>{e.preventDefault();handleScan($('#barcode').value);$('#barcode').value='';$('#barcode').focus()};
+$('#openReturns').onclick=()=>{view='returns';render();$('#retBarcode').focus()};
+$('#retBack').onclick=()=>{view='register';render()};
+$('#retInvForm').onsubmit=e=>{e.preventDefault();findInvoice()};
+$('#retScan').onsubmit=e=>{e.preventDefault();addReturnItem($('#retBarcode').value);$('#retBarcode').value='';$('#retBarcode').focus()};
+$('#retRefundCash').onclick=()=>processReturn('Refund','Cash');$('#retRefundCard').onclick=()=>processReturn('Refund','Card');$('#retExchange').onclick=()=>processReturn('Exchange',null);$('#retCancel').onclick=cancelReturn;
+$('#retReason').onchange=()=>{const bad=badReason();retDraft.items.forEach(i=>i.restock=!bad&&!!state.products.find(p=>p.id===i.id));renderReturns()};
 $('#addProduct').onclick=saveProductForm;$('#cancelEdit').onclick=clearProductForm;
 ['newName','newSku','newCat','newPrice','newTax','newStock'].forEach(id=>$('#'+id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveProductForm()}}));
 $('#newBarcode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const code=normCode($('#newBarcode').value);const ex=state.products.find(p=>p.id!==editingId&&normCode(p.barcode)===code);if(ex)toast('This barcode already belongs to '+ex.name,'err');else $('#newCat').focus()}});
@@ -564,6 +675,7 @@ $('#restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{
 $('#openHistory').onclick=()=>{view='history';render()};
 $('#salesCsv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Invoice','Date','Product','SKU','Barcode','Qty','Unit price','Tax %','Line total','Invoice subtotal','Discount','Tax','Invoice total','Payment','Cashier']];
   state.sales.forEach(s=>s.items.forEach(i=>rows.push([s.id,new Date(s.date).toLocaleString('en-GB'),i.name,i.sku,i.barcode,i.qty,i.price,i.taxPct||0,i.qty*i.price,s.totals.sub,s.totals.disc,s.totals.tax,s.totals.total,s.pay,s.cashier||''])));
+  state.returns.forEach(r=>r.items.forEach(i=>rows.push([r.id,new Date(r.date).toLocaleString('en-GB'),i.name,i.sku||'',i.barcode,-i.qty,i.unit,'',-r2(i.unit*i.qty),'','','',-r.total,'Return - '+r.mode+(r.method?' ('+r.method+')':'')+(r.invoice?' from '+r.invoice:''),r.cashier||''])));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='fhc-sales-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $('#printMode').onchange=()=>{setS('printMode',$('#printMode').value);renderAdmin()};
 $('#allowPort').onclick=async()=>{if(!hasSerial())return alert('Use Google Chrome or Microsoft Edge.');try{await navigator.serial.requestPort();toast('Port allowed','ok')}catch(e){}refreshPortPick()};
